@@ -9,3 +9,5 @@ Projeto independente. Nenhuma informação comercial, credencial, pedido, mídia
 - A prévia roda no GitHub Pages; não envia pedidos, não calcula valores e não conecta WhatsApp.
 
 A seleção Delivery / Local, número da mesa, arquivo de cancelados e separação financeira por modalidade são demonstrativos. O botão Enviar teste ao painel usa somente o armazenamento local do mesmo navegador e não envia nome, endereço nem dados pessoais ao servidor. Não permite pedidos entre dispositivos. Produtos do cardápio não possuem preço; pedidos recebidos por essa simulação ficam com preço a definir e não entram na soma monetária até haver catálogo oficial.
+
+A memória de cliente é opcional e local ao navegador: após um envio de teste com a caixa marcada, guarda apenas o último nome e, em delivery, endereço. Não guarda forma de pagamento, número da mesa ou pedidos. O cliente pode esquecer os dados. Não sincroniza entre dispositivos e não deve ser usado com dados reais na prévia.
