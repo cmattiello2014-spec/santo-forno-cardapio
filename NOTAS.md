@@ -15,3 +15,5 @@ A memória de cliente é automática e local ao navegador: após um envio de tes
 A atualização visual utiliza `food-atlas.jpg`, uma fotografia composta gerada exclusivamente para ilustrar seis categorias. Não representa produtos, ingredientes, ofertas ou preços oficiais do Santo Forno. Busca, detalhes e quantidades operam no catálogo demonstrativo.
 
 Os arquivos `menu-esfihas.jpg` e `menu-calzones.jpg` são artes de referência fornecidas pelo usuário, exibidas para consulta e ampliação; os preços e contatos nelas impressos não foram cadastrados como informações oficiais do Santo Forno.
+
+O catálogo passou a ter 22 esfihas (R$ 6,00 conforme arte enviada) e cinco calzones individuais com ingredientes transcritos. Preços dos calzones ficam pendentes porque a parte final do valor está cortada na referência. O endereço informado para o Santo Forno é Avenida Brasil, Centro, em frente ao Banco Sicred. As imagens originais não são mais exibidas como cardápio de consulta.
