@@ -19,3 +19,5 @@ Os arquivos `menu-esfihas.jpg` e `menu-calzones.jpg` são artes de referência f
 O catálogo passou a ter 22 esfihas (R$ 6,00 conforme arte enviada) e cinco calzones individuais com ingredientes transcritos. Preços dos calzones ficam pendentes porque a parte final do valor está cortada na referência. O endereço informado para o Santo Forno é Avenida Brasil, Centro, em frente ao Banco Sicred. As imagens originais não são mais exibidas como cardápio de consulta.
 
 Foram cadastrados os itens das três novas artes: 6 jantas, 7 porções, 2 hot dogs, 11 hambúrgueres, 3 panquecas, 8 espetinhos, 34 bebidas, 24 pizzas salgadas, 9 pizzas doces e uma promoção. Os itens são ordenados alfabeticamente por categoria e as pizzas permitem escolher Grande ou Big, com valores da arte. Preferências de borda e dois sabores são informadas em observações, sujeitas a confirmação; nenhuma taxa adicional foi presumida.
+
+Pizzas salgadas e doces agora exigem escolher a aba Grande (35 cm, 8 pedaços) ou Big (40 cm, 12 pedaços) antes de listar os sabores e os respectivos preços. A promoção aparece na aba Grande. A quantidade de sabores por tamanho ainda será definida.
