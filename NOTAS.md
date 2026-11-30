@@ -13,3 +13,5 @@ A seleção Delivery / Local, número da mesa, arquivo de cancelados e separaç�
 A memória de cliente é automática e local ao navegador: após um envio de teste, guarda apenas o último nome e, em delivery, endereço. Ao digitar o mesmo nome em novo pedido, preenche automaticamente o endereço para conferência ou alteração. Não guarda forma de pagamento, número da mesa ou pedidos. O cliente pode esquecer os dados. Não sincroniza entre dispositivos e não deve ser usado com dados reais na prévia.
 
 A atualização visual utiliza `food-atlas.jpg`, uma fotografia composta gerada exclusivamente para ilustrar seis categorias. Não representa produtos, ingredientes, ofertas ou preços oficiais do Santo Forno. Busca, detalhes e quantidades operam no catálogo demonstrativo.
+
+Os arquivos `menu-esfihas.jpg` e `menu-calzones.jpg` são artes de referência fornecidas pelo usuário, exibidas para consulta e ampliação; os preços e contatos nelas impressos não foram cadastrados como informações oficiais do Santo Forno.
