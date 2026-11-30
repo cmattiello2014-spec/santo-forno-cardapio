@@ -1,0 +1,17 @@
+{
+  "name": "Santo Forno • Cardápio",
+  "short_name": "Santo Forno",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#151410",
+  "theme_color": "#151410",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
