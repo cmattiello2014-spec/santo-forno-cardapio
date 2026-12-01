@@ -1,0 +1,11 @@
+{
+  "name": "santo-forno-api",
+  "main": "backend/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {"binding": "DB", "database_name": "santo-forno-pedidos", "database_id": "e2b0c0be-8c44-4a7d-9f81-8fbd95d68777"}
+  ],
+  "vars": {"ALLOWED_ORIGIN":"https://cmattiello2014-spec.github.io","TEST_MODE":"true"}
+}
