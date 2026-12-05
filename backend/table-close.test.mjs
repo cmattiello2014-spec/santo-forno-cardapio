@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {closeTableSql} from './table-close.mjs';
+import {closeTableSql,openTableSql} from './table-close.mjs';
 import worker from './worker.mjs';
 
 test('table close is atomic, preserves prior payment and excludes cancelled and closed orders',()=>{
@@ -12,6 +12,7 @@ test('table close is atomic, preserves prior payment and excludes cancelled and 
  }
  add('A','Mesa 01','preparing');add('B','1','ready',1,1,0,'pix');add('C','Mesa 1','completed');add('D','Mesa 1','cancelled');add('E','Mesa 1','completed',1,1,0,'cash');add('F','Mesa 2','ready');
  const expected=[{id:'A',version:1},{id:'B',version:1},{id:'C',version:1}];
+ assert.deepEqual(db.prepare(openTableSql).all('2026-12-04','1').map(o=>o.id).sort(),['A','B','C']);
  const close=entries=>Number(db.prepare(closeTableSql).run('2026-12-04','1',JSON.stringify(entries),entries.length,'card').changes);
  assert.equal(close(expected.slice(0,2)),0,'missing order');
  assert.equal(close(expected.map(x=>({...x,version:2}))),0,'version conflict');

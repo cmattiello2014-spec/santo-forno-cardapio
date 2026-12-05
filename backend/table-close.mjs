@@ -2,6 +2,7 @@
 // A newly arrived order, a version change, or an unpriced/unconfirmed item forces review.
 const stripped="trim(CASE WHEN lower(trim(table_number)) LIKE 'mesa %' THEN substr(trim(table_number),6) ELSE trim(table_number) END)";
 const tableKeySql="CASE WHEN "+stripped+"<>'' AND "+stripped+" NOT GLOB '*[^0-9]*' THEN CAST(CAST("+stripped+" AS INTEGER) AS TEXT) ELSE lower("+stripped+") END";
+export const openTableSql=`SELECT * FROM orders WHERE day=? AND mode='table' AND status<>'cancelled' AND NOT(status='completed' AND paid=1) AND (${tableKeySql})=? ORDER BY created_at`;
 export const closeTableSql=`WITH open_orders AS MATERIALIZED (
  SELECT id,version,status,paid,unpriced FROM orders
  WHERE day=? AND mode='table' AND status<>'cancelled' AND NOT(status='completed' AND paid=1) AND (${tableKeySql})=?
