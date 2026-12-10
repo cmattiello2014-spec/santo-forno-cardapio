@@ -49,3 +49,18 @@ CREATE TABLE IF NOT EXISTS finance_sessions (
   expires_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS finance_sessions_expiry ON finance_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS waiter_accounts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  name_key TEXT NOT NULL UNIQUE,
+  password_salt TEXT NOT NULL,
+  password_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS waiter_sessions (
+  token_hash TEXT PRIMARY KEY,
+  waiter_id TEXT NOT NULL REFERENCES waiter_accounts(id) ON DELETE CASCADE,
+  expires_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS waiter_sessions_expiry ON waiter_sessions(expires_at);
