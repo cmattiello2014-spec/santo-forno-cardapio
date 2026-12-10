@@ -15,3 +15,5 @@ export const closeTableSql=`WITH open_orders AS MATERIALIZED (
 )
 UPDATE orders SET status='completed',payment=CASE WHEN paid=1 THEN payment ELSE ? END,paid=1,version=version+1
 WHERE id IN (SELECT id FROM open_orders) AND EXISTS(SELECT 1 FROM guard)`;
+
+export const allOpenTablesSql=`SELECT * FROM orders WHERE day=? AND mode='table' AND status<>'cancelled' AND NOT(status='completed' AND paid=1) ORDER BY table_number,created_at`;
