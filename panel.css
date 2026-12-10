@@ -38,3 +38,5 @@ button:not(.secondary):not(.danger){background:linear-gradient(180deg,#ff9740,#e
 .order[data-status=new]{border-color:#f47b20}
 .metric strong{color:#ff9b45}
 .waiter-launch{background:linear-gradient(180deg,#ffad56,#f47b20)!important;color:#fff!important}.waiter-submit{width:100%;margin-top:8px}
+
+.waiter-launch{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:0;border-radius:10px;padding:11px 14px;font-size:14px;font-weight:800}
