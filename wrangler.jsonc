@@ -12,8 +12,8 @@
     }
   ],
   "vars": {
-    "ALLOWED_ORIGIN": "https://cmattiello2014-spec.github.io",
-    "TEST_MODE": "true"
+    "ALLOWED_ORIGIN": "https://santoforno.clickfood.site",
+    "TEST_MODE": "false"
   },
   "triggers": {
     "crons": [
