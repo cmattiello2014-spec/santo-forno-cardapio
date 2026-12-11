@@ -8,7 +8,8 @@
     {
       "binding": "DB",
       "database_name": "santo-forno-pedidos",
-      "database_id": "e2b0c0be-8c44-4a7d-9f81-8fbd95d68777"
+      "database_id": "e2b0c0be-8c44-4a7d-9f81-8fbd95d68777",
+      "migrations_dir": "backend/migrations"
     }
   ],
   "vars": {
