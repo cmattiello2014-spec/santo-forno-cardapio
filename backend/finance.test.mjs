@@ -7,8 +7,8 @@ import worker from './worker.mjs';
 
 test('Finance reports require separate PIN, scoped token and expire/relock',async()=>{
  const db=new DatabaseSync(':memory:');
- db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('./migrations/0002_waiters.sql',import.meta.url),'utf8'));
- const sqlApi={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},first:async()=>db.prepare(sql).get()}},batch:async statements=>Promise.all(statements.map(s=>s.run()))};
+ db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ const sqlApi={prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),all:async()=>({results:db.prepare(sql).all(...args)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...args).changes)}})}},first:async()=>db.prepare(sql).get(),all:async()=>({results:db.prepare(sql).all()}),run:async()=>({meta:{changes:Number(db.prepare(sql).run().changes)}})}},batch:async statements=>Promise.all(statements.map(s=>s.run()))};
  const secret='test-only',adminPin='123456',financialPin='654321',adminToken='ab'.repeat(32),salt='test-salt';
  const digest=s=>createHash('sha256').update(s).digest('hex');
  db.prepare('INSERT INTO admin_account VALUES(1,?,?,?,0)').run('finance@example.test',salt,createHmac('sha256',secret).update(salt+':'+adminPin).digest('hex'));

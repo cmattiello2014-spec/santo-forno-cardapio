@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS orders (
   mode TEXT NOT NULL CHECK(mode IN ('delivery','table','counter','pickup')),
   customer TEXT NOT NULL,
   customer_phone TEXT NOT NULL DEFAULT '',
+  waiter_name TEXT NOT NULL DEFAULT '',
   address TEXT NOT NULL DEFAULT '',
   table_number TEXT NOT NULL DEFAULT '',
   items_json TEXT NOT NULL,
@@ -52,17 +53,7 @@ CREATE TABLE IF NOT EXISTS finance_sessions (
 );
 CREATE INDEX IF NOT EXISTS finance_sessions_expiry ON finance_sessions(expires_at);
 
-CREATE TABLE IF NOT EXISTS waiters (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  normalized_name TEXT NOT NULL UNIQUE,
-  pin_salt TEXT NOT NULL,
-  pin_hash TEXT NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1
-);
-CREATE TABLE IF NOT EXISTS waiter_sessions (
-  token_hash TEXT PRIMARY KEY,
-  waiter_id TEXT NOT NULL REFERENCES waiters(id) ON DELETE CASCADE,
-  expires_at INTEGER NOT NULL
-);
+CREATE TABLE IF NOT EXISTS waiter_accounts (id TEXT PRIMARY KEY,name TEXT NOT NULL,name_key TEXT NOT NULL UNIQUE,password_salt TEXT NOT NULL,password_hash TEXT NOT NULL,created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS waiter_sessions (token_hash TEXT PRIMARY KEY,waiter_id TEXT NOT NULL REFERENCES waiter_accounts(id) ON DELETE CASCADE,expires_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS waiter_sessions_expiry ON waiter_sessions(expires_at);
+CREATE TABLE IF NOT EXISTS store_control(id INTEGER PRIMARY KEY CHECK(id=1),is_open INTEGER NOT NULL,reason TEXT NOT NULL,updated_at TEXT NOT NULL);

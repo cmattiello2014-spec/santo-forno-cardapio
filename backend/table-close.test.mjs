@@ -6,7 +6,7 @@ import {closeTableSql,openTableSql} from './table-close.mjs';
 import worker from './worker.mjs';
 
 test('table close is atomic, preserves prior payment and excludes cancelled and closed orders',()=>{
- const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('./migrations/0002_waiters.sql',import.meta.url),'utf8'));
+ const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
  function add(id,table,status,paid=0,version=1,unpriced=0,payment='pending'){
   db.prepare("INSERT INTO orders(id,request_id,created_at,day,origin,mode,customer,table_number,items_json,payment,status,paid,unpriced,version) VALUES(?,?,?,?,'local','table','Cliente',?,'[]',?,?,?,?,?)").run(id,id,'2026-12-04T12:00:00Z','2026-12-04',table,payment,status,paid,unpriced,version);
  }
@@ -30,8 +30,8 @@ test('table close is atomic, preserves prior payment and excludes cancelled and 
 });
 
 test('pickup order requires no address or table and uses selected payment',async()=>{
- const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));db.exec(readFileSync(new URL('./migrations/0002_waiters.sql',import.meta.url),'utf8'));
- const D1={prepare(sql){return {bind(...v){return {first:async()=>db.prepare(sql).get(...v),all:async()=>({results:db.prepare(sql).all(...v)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...v).changes)}})}},first:async()=>db.prepare(sql).get()}}};
+ const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ const D1={prepare(sql){return {bind(...v){return {first:async()=>db.prepare(sql).get(...v),all:async()=>({results:db.prepare(sql).all(...v)}),run:async()=>({meta:{changes:Number(db.prepare(sql).run(...v).changes)}})}},first:async()=>db.prepare(sql).get(),all:async()=>({results:db.prepare(sql).all()}),run:async()=>({meta:{changes:Number(db.prepare(sql).run().changes)}})}}};
  const env={DB:D1,TEST_MODE:'true',ALLOWED_ORIGIN:'https://example.test'};
  const request=body=>worker.fetch(new Request('https://example.test/api/orders',{method:'POST',headers:{'Content-Type':'application/json','CF-Connecting-IP':'192.0.2.1'},body:JSON.stringify({...body,requestId:crypto.randomUUID(),trackingToken:'ab'.repeat(32),customerPhone:'41999999999',items:[{id:'bebida-coca-2l',qty:1}],customer:'Cliente teste'})}),env);
  const pickup=await request({mode:'pickup',payment:'cash'});assert.equal(pickup.status,201);const created=await pickup.json();const tracked=await worker.fetch(new Request('https://example.test/api/orders/'+created.id+'/tracking?token='+('ab'.repeat(32)),{headers:{'CF-Connecting-IP':'192.0.2.2'}}),env);assert.equal(tracked.status,200);assert.equal((await tracked.json()).status,'new');
