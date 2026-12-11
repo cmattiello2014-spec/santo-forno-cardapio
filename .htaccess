@@ -1,0 +1,15 @@
+Options -Indexes
+<IfModule mod_headers.c>
+ Header always set X-Content-Type-Options "nosniff"
+ Header always set Referrer-Policy "strict-origin-when-cross-origin"
+ Header always set X-Frame-Options "SAMEORIGIN"
+ Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+ Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
+<FilesMatch "^(\.env|wrangler\.jsonc|README(?:\.md)?|NOTAS(?:\.md)?|.*\.sql|.*\.test\.mjs)$">
+ Require all denied
+</FilesMatch>
+
+<FilesMatch "^(worker\.mjs|catalog-data\.js)$">
+ Require all denied
+</FilesMatch>

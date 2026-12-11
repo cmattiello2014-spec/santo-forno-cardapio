@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://santoforno.clickfood.site/sitemap.xml
