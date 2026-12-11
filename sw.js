@@ -1,4 +1,4 @@
-const CACHE='santo-forno-v59-hosting';
+const CACHE='santo-forno-v60-hosting';
 const SHELL=['./','./index.html','./admin.html','./garcom.html','./js/api-client.js','./js/panel-auth.js','./js/panel.js','./css/panel.css','./js/api-client.js?v=20261211-final','./js/panel-auth.js?v=20261211-final','./js/panel.js?v=20261211-final','./css/panel.css?v=20261211-final','./css/garcom.css?v=20261211-final','./js/catalog-data.js','./js/banner.js','./manifest.webmanifest','./icon.svg','./assets/santo-forno-logo-food.webp','./assets/clickfood-logo.png','./assets/banner-pizza.mp4','./assets/banner-espetinho.mp4','./assets/banner-lanche.mp4'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('santo-forno-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));

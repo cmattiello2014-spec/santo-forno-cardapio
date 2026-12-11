@@ -1,15 +1,19 @@
-# Santo Forno — hospedagem tradicional
+# Santo Forno — pacote para Hostinger
 
-O diretório contém o site estático com index.html na raiz. Envie os arquivos e as pastas css/, js/ e assets/ para a raiz pública do domínio usando HTTPS e mantendo os caminhos.
+Este pacote contém o frontend estático do Santo Forno. Envie os arquivos e pastas diretamente para a raiz pública `public_html`, preservando as pastas `assets/`, `css/` e `js/`. O arquivo principal deve ficar em `public_html/index.html`.
 
-## API de pedidos
+## API e pedidos
 
-O front-end usa o serviço existente em santo-forno-api.santo-forno-cardapio.workers.dev. Para aceitar pedidos a partir do novo domínio, altere no Cloudflare Worker a variável ALLOWED_ORIGIN para a origem HTTPS exata (protocolo + domínio, sem caminho). Mantenha o banco e os segredos já configurados no Worker; eles não são incluídos neste pacote.
+A API de pedidos continua no Cloudflare Worker `https://santo-forno-api.santo-forno-cardapio.workers.dev`. Ela já respondeu com `testMode: false`. O backend e os segredos não fazem parte deste pacote público e não devem ser enviados ao `public_html`.
 
-A pasta backend/ contém o código e os esquemas do Worker para referência. O .htaccess dentro dela bloqueia acesso em servidores Apache. Não é necessário enviá-la ao public_html para servir o site.
+Para este domínio, a variável `ALLOWED_ORIGIN` do Worker deve corresponder exatamente a `https://santoforno.clickfood.site`, sem barra ou caminho. Se mudar o domínio, atualize essa variável antes de receber pedidos.
 
-## SEO para domínio próprio
+## Publicação
 
-Este pacote mantém o endereço público atual do Santo Forno nas tags canonical, Open Graph, Schema.org, sitemap e robots. Ao migrar para domínio próprio, atualize esse endereço em index.html, sitemap.xml e robots.txt.
+1. Faça uma cópia de segurança dos arquivos atuais em `public_html`.
+2. Envie o conteúdo deste pacote para `public_html`, sem criar uma subpasta para o site.
+3. Confirme que o domínio está com HTTPS ativo.
+4. Abra o cardápio, o painel (`/admin.html`) e o app do garçom (`/garcom.html`).
+5. Faça um pedido controlado somente quando a API estiver apontada para um ambiente de testes. A API atual está em produção e pedidos reais entram na central.
 
-O .htaccess aplica cabeçalhos básicos de segurança e desativa listagem de diretórios em Apache. Em Nginx, configure esses cabeçalhos no bloco do servidor.
+O `.htaccess` desativa listagem de diretórios e define cabeçalhos básicos de segurança no Apache. `robots.txt` e `sitemap.xml` apontam para o domínio atual. O painel e o app do garçom usam autenticação da API. O service worker usa a versão `v60` para renovar o cache do navegador.
