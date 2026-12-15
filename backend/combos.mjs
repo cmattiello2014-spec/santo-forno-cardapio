@@ -1,6 +1,19 @@
 // Combos com arte e disponibilidade por data no horário de Brasília.
 export function comboAvailable(product, day) {
-  return product.category !== 'combos' || (product.active !== false && product.availableOn === day);
+  return product.category !== 'combos' || (product.active !== false && product.availableOn <= day && day <= (product.availableUntil || product.availableOn));
+}
+
+export function comboEndDate(start, period) {
+  if (!validComboDate(start) || !['day','week','month'].includes(period)) return null;
+  const d = new Date(start + 'T12:00:00Z');
+  if (period === 'week') d.setUTCDate(d.getUTCDate() + 6);
+  if (period === 'month') {
+    const original = d.getUTCDate();
+    d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() + 1);
+    const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+    d.setUTCDate(Math.min(original, last)); d.setUTCDate(d.getUTCDate() - 1);
+  }
+  return d.toISOString().slice(0,10);
 }
 
 export function validComboDate(value) {

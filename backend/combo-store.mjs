@@ -1,4 +1,4 @@
-import {parseComboImage, validComboDate} from './combos.mjs';
+import {parseComboImage, validComboDate, comboEndDate} from './combos.mjs';
 
 let imageTable;
 export async function ensureComboImages(env) {
@@ -19,7 +19,8 @@ export async function saveCombo(req, env, id, helpers) {
   if (!input || typeof input !== 'object') fail(400, 'Dados inválidos.');
   const name = clean(input.name, 180, true), description = clean(input.description, 500);
   if (!Number.isSafeInteger(input.cents) || input.cents < 1 || input.cents > 10000000) fail(400, 'Informe um preço válido.');
-  if (!validComboDate(input.availableOn)) fail(400, 'Escolha uma data válida.');
+  const period = input.period || 'day', availableUntil = comboEndDate(input.availableOn, period);
+  if (!availableUntil) fail(400, 'Escolha uma data e um período válidos.');
   const image = input.image ? parseComboImage(input.image) : null;
   if (input.image && !image) fail(400, 'Envie uma imagem JPG, PNG ou WebP de até 850 KB.');
   await ensureCatalogSchema(env);
@@ -31,7 +32,7 @@ export async function saveCombo(req, env, id, helpers) {
     id = 'custom-combo-' + randomHex(8);
     if (!image) fail(400, 'Envie a arte do combo.');
   }
-  const product = {name, label:name, description, category:'combos', cents:input.cents, availableOn:input.availableOn};
+  const product = {name, label:name, description, category:'combos', cents:input.cents, availableOn:input.availableOn, availableUntil, period};
   const active = input.active !== false;
   const statements = [env.DB.prepare('INSERT INTO catalog_products(id,product_json,active,custom,updated_at) VALUES(?,?,?,1,?) ON CONFLICT(id) DO UPDATE SET product_json=excluded.product_json,active=excluded.active,updated_at=excluded.updated_at').bind(id, JSON.stringify(product), active ? 1 : 0, new Date().toISOString())];
   if (image) statements.push(env.DB.prepare('INSERT INTO combo_images(id,mime,base64) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET mime=excluded.mime,base64=excluded.base64').bind(id, image.mime, image.base64));
