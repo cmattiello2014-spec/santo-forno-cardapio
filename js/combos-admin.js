@@ -1,4 +1,4 @@
-import {createArtworkEditor} from './combo-artwork.js?v=20261215-auto';
+import {createArtworkEditor} from './combo-artwork.js?v=20261215-preserve';
 const $ = id => document.getElementById(id);
 const api = window.SantoFornoApi;
 const apiBase = 'https://santo-forno-api.santo-forno-cardapio.workers.dev';
@@ -19,7 +19,7 @@ dialog.innerHTML = `
   <form id="comboForm" hidden>
     <h3 id="comboFormTitle">Novo combo</h3>
     <label>Arte do combo<input id="comboFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-    <p class="muted">O painel monta automaticamente os produtos e seus nomes em uma imagem no formato dos cartões do cardápio.</p><div id="comboArtwork" hidden></div>
+    <p class="muted">A foto será mantida como enviada. O painel apenas ajusta o tamanho proporcionalmente para caber no cardápio.</p><div id="comboArtwork" hidden></div>
     <img id="comboPreview" alt="Prévia da arte do combo" hidden>
     <label>Nome do combo<input id="comboName" maxlength="180" required placeholder="Ex.: Pizza + Coca-Cola"></label>
     <label>Descrição<textarea id="comboDescription" maxlength="500" rows="3" placeholder="O que acompanha o combo"></textarea></label>
@@ -34,7 +34,7 @@ dialog.innerHTML = `
   </form>`;
 document.body.append(dialog);
 const style = make('style');
-style.textContent = `#combosDialog{width:min(620px,calc(100vw - 28px));max-height:90vh;overflow:auto}#comboPreview{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px auto}#comboPreview[hidden],#comboForm[hidden]{display:none}.combo-list{display:grid;gap:8px}.combo-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #66513b;border-radius:12px;padding:12px}.combo-row small{display:block;color:#d6c5af}#comboForm{margin-top:18px;border-top:1px solid #66513b;padding-top:12px}#comboError{color:#ffb3a3}#comboArtwork[hidden],#artConfirmLabel[hidden]{display:none}#artSource{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:10px auto;touch-action:none;cursor:crosshair}#artCrops{display:flex;flex-wrap:wrap;gap:6px}#artAdjust{margin:12px 0}#artConfirmLabel{margin:12px 0}`;
+style.textContent = `#combosDialog{width:min(620px,calc(100vw - 28px));max-height:90vh;overflow:auto}#comboPreview{display:block;width:min(100%,520px);height:220px;object-fit:contain;background:#100d0b;border-radius:12px;margin:12px auto}#comboPreview[hidden],#comboForm[hidden]{display:none}.combo-list{display:grid;gap:8px}.combo-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #66513b;border-radius:12px;padding:12px}.combo-row small{display:block;color:#d6c5af}#comboForm{margin-top:18px;border-top:1px solid #66513b;padding-top:12px}#comboError{color:#ffb3a3}#comboArtwork[hidden],#artConfirmLabel[hidden]{display:none}#artSource{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:10px auto;touch-action:none;cursor:crosshair}#artCrops{display:flex;flex-wrap:wrap;gap:6px}#artAdjust{margin:12px 0}#artConfirmLabel{margin:12px 0}`;
 document.head.append(style);
 let editing = '', imageData = '', selection = 0, previewUrl = '', artworkConfirmed = false, artworkPending = false;
 const artwork=createArtworkEditor($('comboArtwork'),(data,confirmed)=>{
