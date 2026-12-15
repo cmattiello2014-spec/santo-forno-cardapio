@@ -1,4 +1,4 @@
-import {createArtworkEditor} from './combo-artwork.js?v=20261215-produtos';
+import {createArtworkEditor} from './combo-artwork.js?v=20261215-auto';
 const $ = id => document.getElementById(id);
 const api = window.SantoFornoApi;
 const apiBase = 'https://santo-forno-api.santo-forno-cardapio.workers.dev';
@@ -19,7 +19,7 @@ dialog.innerHTML = `
   <form id="comboForm" hidden>
     <h3 id="comboFormTitle">Novo combo</h3>
     <label>Arte do combo<input id="comboFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-    <p class="muted">Envie a arte. O sistema sugere recortes dos produtos para o cardápio.</p><div id="comboArtwork" hidden></div>
+    <p class="muted">O painel monta automaticamente os produtos e seus nomes em uma imagem no formato dos cartões do cardápio.</p><div id="comboArtwork" hidden></div>
     <img id="comboPreview" alt="Prévia da arte do combo" hidden>
     <label>Nome do combo<input id="comboName" maxlength="180" required placeholder="Ex.: Pizza + Coca-Cola"></label>
     <label>Descrição<textarea id="comboDescription" maxlength="500" rows="3" placeholder="O que acompanha o combo"></textarea></label>
@@ -135,14 +135,14 @@ $('comboFile').onchange = async () => {
     if(current!==selection)return;
     if(name&&!$('comboName').value.trim())$('comboName').value=name;
   } catch(e) {
-    if(current===selection){$('comboError').textContent=e.message||'Não foi possível ler a imagem.';$('comboFile').value='';}
+    if(current===selection){$('comboError').textContent=e.message||'Não foi possível ler a imagem.';/* Mantém o arquivo selecionado para impedir salvar a arte anterior. */}
   } finally {
     if(current===selection){artworkPending=false;$('comboSave').disabled=false;}
   }
 };
 $('comboForm').onsubmit = async e => {
   e.preventDefault(); $('comboError').textContent = '';
-  if (artworkPending || ($('comboFile').files.length && (!imageData || !artworkConfirmed)) || (!editing && !imageData)) { $('comboError').textContent = 'Prepare os recortes e confirme que a imagem mostra somente os produtos.'; return; }
+  if (artworkPending || ($('comboFile').files.length && (!imageData || !artworkConfirmed)) || (!editing && !imageData)) { $('comboError').textContent = 'Aguarde a preparação automática da imagem ou envie outra arte.'; return; }
   const cents = Math.round(Number($('comboPrice').value) * 100);
   if (!Number.isSafeInteger(cents) || cents < 1) { $('comboError').textContent = 'Informe um preço válido.'; return; }
   const payload = {name:$('comboName').value.trim(),description:$('comboDescription').value.trim(),cents,availableOn:$('comboDate').value,period:$('comboPeriod').value,active:$('comboActive').checked};

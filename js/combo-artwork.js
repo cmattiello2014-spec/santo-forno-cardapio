@@ -1,151 +1,74 @@
-const labels={pizza:'Pizza','hot dog':'Hot dog',sandwich:'Sanduíche',cake:'Bolo',donut:'Donut',bottle:'Bebida',cup:'Bebida',bowl:'Porção','wine glass':'Bebida',banana:'Banana',apple:'Maçã',orange:'Laranja',broccoli:'Brócolis',carrot:'Cenoura'};
-const terms=[
-  [/\bx\s*[- ]?\s*(?:burguer|burger|hamburguer)\b/,'X-burguer'],
-  [/\b(?:hamburguer|hamburger|burguer|burger)\b/,'Hambúrguer'],
-  [/\bpizza(?:s)?\b/,'Pizza'],[/\bhot\s*dog(?:s)?\b/,'Hot dog'],
-  [/\b(?:coca[\s-]*cola|coca)\b/,'Coca-Cola'],[/\b(?:guarana)\b/,'Guaraná'],
-  [/\b(?:sprite)\b/,'Sprite'],[/\b(?:fanta)\b/,'Fanta'],[/\b(?:heineken)\b/,'Heineken'],
-  [/\b(?:batata(?:s)?\s+frita(?:s)?)\b/,'Batata frita'],[/\b(?:esfiha(?:s)?)\b/,'Esfiha'],
-  [/\b(?:calzone(?:s)?)\b/,'Calzone'],[/\b(?:suco(?:s)?)\b/,'Suco'],
-  [/\b(?:refrigerante(?:s)?)\b/,'Refrigerante'],[/\b(?:espetinho(?:s)?)\b/,'Espetinho'],
-  [/\b(?:cerveja(?:s)?)\b/,'Cerveja'],[/\b(?:sanduiche(?:s)?)\b/,'Sanduíche']
+import {detectFoods} from '../assets/vision/food-vision.js';
+
+const PRODUCT_ASSETS={
+  pizza:'pizza.webp',sandwich:'burger.webp','hot dog':'hotdog.webp',bottle:'cola.webp',cup:'suco.webp',bowl:'batata.webp',
+  banana:'pizza.webp',apple:'pizza.webp',orange:'suco.webp',broccoli:'batata.webp',carrot:'batata.webp',cake:'pizza.webp',donut:'pizza.webp',
+  esfiha:'esfiha.webp',calzone:'calzone.webp',espetinho:'espetinho.webp',hamburguer:'burger.webp',burger:'burger.webp',batata:'batata.webp',
+  frango:'pizza-frango.webp',cerveja:'cerveja.webp',suco:'suco.webp',refrigerante:'cola.webp'
+};
+const FOOD_LABELS={pizza:'Pizza',sandwich:'Hambúrguer','hot dog':'Hot dog',bottle:'Bebida',cup:'Suco',bowl:'Porção',cake:'Bolo',donut:'Doce',esfiha:'Esfiha',calzone:'Calzone',espetinho:'Espetinho'};
+const NAME_TERMS=[
+  [/\bx\s*[- ]?\s*(?:burguer|burger|hamburguer)\b/,'X-burguer'],[/\b(?:hamburguer|hamburger|burguer|burger)\b/,'Hambúrguer'],[/\bpizza(?:s)?\b/,'Pizza'],[/\bhot\s*dog(?:s)?\b/,'Hot dog'],
+  [/\b(?:coca[\s-]*cola|coca)\b/,'Coca-Cola'],[/\bguarana\b/,'Guaraná'],[/\bsprite\b/,'Sprite'],[/\bfanta\b/,'Fanta'],[/\bheineken\b/,'Heineken'],
+  [/\bbatata(?:s)?\s+frita(?:s)?\b/,'Batata frita'],[/\besfiha(?:s)?\b/,'Esfiha'],[/\bcalzone(?:s)?\b/,'Calzone'],[/\bsuco(?:s)?\b/,'Suco'],[/\bespetinho(?:s)?\b/,'Espetinho'],[/\bcerveja(?:s)?\b/,'Cerveja']
 ];
-export function suggestName(text,foods) {
-  const clean=String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const found=[];
-  for (const [pattern,label] of terms) {
-    const match=pattern.exec(clean);
-    if (!match || (label==='Hambúrguer' && found.some(x=>x.includes('burguer')))) continue;
-    const preceding=clean.slice(Math.max(0,match.index-5),match.index);
-    const quantity=preceding.match(/(?:^|\s)([2-9]|1[0-9])\s*(?:x\s*)?$/)?.[1];
-    found.push((quantity ? quantity+' ' : '')+label);
+function canvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function imageFrom(src){return new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=src;});}
+function countPrefix(text,match){const prev=text.slice(Math.max(0,match.index-9),match.index);return Number(prev.match(/(?:^|\s)([1-9]|1[0-9])\s*(?:x\s*)?$/)?.[1]||1);}
+function parseContents(text,foods){
+  const clean=String(text||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),out=[];
+  for(const [re,label] of NAME_TERMS){const m=re.exec(clean);if(!m)continue;let name=label;
+    if(label==='X-burguer')name='X-burguer';
+    else if(label==='Coca-Cola'&&/\bzero\b/.test(clean))name='Coca-Cola Zero';
+    else if(label==='Suco'&&/\blaranja\b/.test(clean))name='Suco de laranja';
+    if(out.some(p=>p.name===name))continue;out.push({name,quantity:countPrefix(clean,m)});
   }
-  if (!found.length) for (const food of foods||[]) {
-    const label=labels[food.label]; if(label&&!found.includes(label)) found.push(label);
-  }
-  return found.length ? ('Combo de '+found.slice(0,4).join(' + ')).slice(0,180) : 'Combo especial';
+  if(!out.length)for(const f of foods){const name=FOOD_LABELS[f.label];if(name&&!out.some(p=>p.name===name))out.push({name,quantity:1});}
+  return out.slice(0,5);
 }
-function imageFrom(data) {
-  return new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=data;});
+function suggestedTitle(contents){
+  const text=contents.map(({quantity,name})=>`${quantity>1?quantity+' ':''}${name}`).join(' + ');
+  return text?`Combo ${text}`:'Combo especial';
 }
-function canvas(w,h) {const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
-function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
-// Substitui a região selecionada por uma interpolação das bordas próximas.
-function eraseArea(c,rect,buffer=null) {
-  const ctx=c.getContext('2d',{willReadFrequently:true}), w=c.width,h=c.height;
-  const x=clamp(Math.floor(rect.x),1,w-2), y=clamp(Math.floor(rect.y),1,h-2);
-  const right=clamp(Math.ceil(rect.x+rect.w),x+1,w-1), bottom=clamp(Math.ceil(rect.y+rect.h),y+1,h-1);
-  if(right<=x||bottom<=y)return;
-  const img=buffer?.img||ctx.getImageData(0,0,w,h), data=img.data, src=buffer?.src||new Uint8ClampedArray(data);
-  for(let py=y;py<bottom;py++)for(let px=x;px<right;px++){
-    const dx=(px-x+1)/(right-x+1),dy=(py-y+1)/(bottom-y+1);
-    const a=(py*w+x-1)*4,b=(py*w+right)*4,t=((y-1)*w+px)*4,z=(bottom*w+px)*4,i=(py*w+px)*4;
-    const horizontal=1/Math.max(1,Math.min(px-x+1,right-px)), vertical=1/Math.max(1,Math.min(py-y+1,bottom-py));
-    for(let k=0;k<3;k++)data[i+k]=((src[a+k]*(1-dx)+src[b+k]*dx)*horizontal+(src[t+k]*(1-dy)+src[z+k]*dy)*vertical)/(horizontal+vertical);
-  }
-  if(!buffer)ctx.putImageData(img,0,0);
+async function readSourceText(img){
+  const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height,areas=[];
+  if(h>w*1.1){areas.push([0,.31,1,.20],[0,.36,1,.18],[0,.41,1,.17]);}
+  else areas.push([0,.05,1,.90],[0,.2,1,.5]);
+  const images=areas.map(([x,y,rw,rh])=>{const c=canvas(1400,Math.round(1400*rh/rw)),ctx=c.getContext('2d');ctx.fillStyle='#222';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,x*w,y*h,rw*w,rh*h,0,0,c.width,c.height);const d=ctx.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const v=p[i+1]>115&&p[i]>95?255:0;p[i]=p[i+1]=p[i+2]=v;}ctx.putImageData(d,0,0);return c.toDataURL('image/png');});
+  try{const m=await import('./combo-ocr.js?v=20261215-auto');return (await m.readArtwork(images)).text||'';}catch{return '';}
 }
-export function createArtworkEditor(container, onChange) {
-  container.innerHTML=`<p class="muted" id="artStatus" role="status"></p>
-    <details id="artAdjust"><summary>Ajustar recortes e remover áreas</summary>
-      <p class="muted">Arraste sobre a imagem para selecionar um produto ou uma área com texto, preço ou logo.</p>
-      <canvas id="artSource" aria-label="Imagem para selecionar áreas"></canvas>
-      <div class="actions"><button type="button" class="secondary" id="artAdd">Adicionar recorte</button>
-      <button type="button" class="secondary" id="artErase">Remover área</button>
-      <button type="button" class="secondary" id="artReset">Restaurar</button></div>
-    </details><div id="artCrops"></div>
-    <label class="product-active" id="artConfirmLabel" hidden><input type="checkbox" id="artConfirm"> Conferi a imagem e ela mostra somente os produtos.</label>`;
-  const q=id=>container.querySelector('#'+id), source=q('artSource'), status=q('artStatus');
-  let original=null,working=null,crops=[],selection=null,start=null,version=0,confirmed=false;
-  const notify=()=>{confirmed=false;q('artConfirm').checked=false;onChange(render(),false);};
-  function renderSource(){
-    if(!working)return;
-    source.width=working.width;source.height=working.height;
-    const ctx=source.getContext('2d');ctx.drawImage(working,0,0);
-    if(selection){ctx.strokeStyle='#ff9b23';ctx.lineWidth=Math.max(2,source.width/250);ctx.strokeRect(selection.x,selection.y,selection.w,selection.h);}
+async function makeCard(contents){
+  const out=canvas(900,650),ctx=out.getContext('2d');
+  const bg=ctx.createLinearGradient(0,0,900,650);bg.addColorStop(0,'#362318');bg.addColorStop(.52,'#1e1713');bg.addColorStop(1,'#0f0d0b');ctx.fillStyle=bg;ctx.fillRect(0,0,900,650);
+  const glow=ctx.createRadialGradient(450,275,35,450,275,470);glow.addColorStop(0,'rgba(190,103,37,.22)');glow.addColorStop(1,'rgba(190,103,37,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,900,650);
+  ctx.strokeStyle='rgba(255,175,78,.48)';ctx.lineWidth=3;ctx.beginPath();ctx.roundRect(13,13,874,624,28);ctx.stroke();
+  ctx.fillStyle='#ffb34f';ctx.font='900 56px system-ui, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('COMBO',450,69);
+  ctx.strokeStyle='rgba(255,188,112,.42)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(95,119);ctx.lineTo(805,119);ctx.stroke();
+  const items=contents.slice(0,4),cols=items.length<3?items.length:2,rows=Math.ceil(items.length/cols),cellW=730/cols,cellH=rows===1?420:220;
+  const names=items.map(({name})=>name);
+  for(let i=0;i<items.length;i++){
+    const {name,quantity}=items[i],row=Math.floor(i/cols),col=i%cols;
+    const rowCount=Math.min(cols,items.length-row*cols),x=(900-rowCount*cellW)/2+col*cellW+(cellW-300)/2,y=137+row*cellH;
+    const kind=name.toLowerCase().includes('burguer')||name.toLowerCase().includes('hamb')?'burger':name.toLowerCase().includes('esfiha')?'esfiha':name.toLowerCase().includes('calzone')?'calzone':name.toLowerCase().includes('hot dog')?'hotdog':name.toLowerCase().includes('espetinho')?'espetinho':name.toLowerCase().includes('batata')?'batata':name.toLowerCase().includes('suco')?'suco':name.toLowerCase().includes('cerveja')?'cerveja':name.toLowerCase().includes('coca')||name.toLowerCase().includes('guarana')||name.toLowerCase().includes('sprite')||name.toLowerCase().includes('fanta')?'cola':'pizza';
+    const im=await imageFrom(new URL(`../assets/combo-products/${PRODUCT_ASSETS[kind]||'pizza.webp'}`,import.meta.url).href);
+    const maxW=rows===1?270:235,maxH=rows===1?245:155,scale=Math.min(maxW/im.width,maxH/im.height),iw=im.width*scale,ih=im.height*scale;
+    ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=18;ctx.drawImage(im,x+(300-iw)/2,y,iw,ih);ctx.restore();
+    ctx.fillStyle='#fff3df';ctx.font=`800 ${name.length>19?23:29}px system-ui, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(`${quantity>1?quantity+' × ':''}${name}`,x+150,y+(rows===1?300:185),300);
   }
-  function render(){
-    if(!working||!crops.length)return '';
-    const out=canvas(900,650),ctx=out.getContext('2d'),bg=ctx.createRadialGradient(450,280,20,450,320,650);
-    bg.addColorStop(0,'#604331');bg.addColorStop(1,'#1b1511');ctx.fillStyle=bg;ctx.fillRect(0,0,900,650);
-    const cols=crops.length===1?1:crops.length<=4?2:3,rows=Math.ceil(crops.length/cols),cw=840/cols,ch=590/rows;
-    crops.forEach((crop,i)=>{
-      const sw=crop.cutout?.width||crop.w,sh=crop.cutout?.height||crop.h;
-      const scale=Math.min((cw-24)/sw,(ch-24)/sh),w=sw*scale,h=sh*scale;
-      const x=30+(i%cols)*cw+(cw-w)/2,y=30+Math.floor(i/cols)*ch+(ch-h)/2;
-      if(crop.cutout){ctx.drawImage(crop.cutout,x,y,w,h);return;}
-      ctx.save();ctx.beginPath();
-      if(crop.round)ctx.ellipse(x+w/2,y+h/2,w/2,h/2,0,0,Math.PI*2);
-      else ctx.roundRect(x,y,w,h,Math.min(12,w/8,h/8));
-      ctx.clip();ctx.drawImage(working,crop.x,crop.y,crop.w,crop.h,x,y,w,h);ctx.restore();
-    });
-    let data=out.toDataURL('image/jpeg',0.88);
-    if(data.length>1133300)data=out.toDataURL('image/jpeg',0.65);
-    return data;
+  const footer=names.join('  •  ');ctx.fillStyle='#ffb34f';ctx.font=`700 ${footer.length>52?18:22}px system-ui, sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(footer,450,610,790);
+  let data=out.toDataURL('image/jpeg',.9);if(data.length>1133300)data=out.toDataURL('image/jpeg',.78);return data;
+}
+export function suggestName(text,foods){return suggestedTitle(parseContents(text,foods||[]));}
+export function createArtworkEditor(container,onChange){
+  container.innerHTML='<p class="muted" role="status" id="artStatus"></p>';const status=container.querySelector('#artStatus');let generation=0;
+  function clear(){generation++;container.hidden=true;status.textContent='';onChange('',false);}
+  async function load(data){clear();const mine=generation;container.hidden=false;status.textContent='Lendo a arte e montando o card do combo…';
+    const source=await imageFrom(data);if(mine!==generation)return null;
+    const scan=canvas(1200,1200),scale=Math.min(1,1200/Math.max(source.width,source.height));scan.width=Math.max(2,Math.round(source.width*scale));scan.height=Math.max(2,Math.round(source.height*scale));scan.getContext('2d').drawImage(source,0,0,scan.width,scan.height);
+    const [ocr,vision]=await Promise.allSettled([readSourceText(source),detectFoods(scan)]);if(mine!==generation)return null;
+    const foods=vision.status==='fulfilled'?vision.value.filter(f=>f.score>=.32):[],contents=parseContents(ocr.status==='fulfilled'?ocr.value:'',foods);
+    if(!contents.length)throw Error('Não consegui identificar os produtos e nomes da arte. Envie uma imagem mais nítida, com os itens e os nomes visíveis.');
+    const dataUrl=await makeCard(contents);if(mine!==generation)return null;onChange(dataUrl,true);status.textContent=`Card pronto para o cardápio · ${contents.map(x=>`${x.quantity>1?x.quantity+' × ':''}${x.name}`).join(' · ')}`;return suggestedTitle(contents);
   }
-  function list(){
-    const box=q('artCrops');box.replaceChildren();
-    crops.forEach((crop,i)=>{
-      const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Remover recorte '+(i+1);
-      b.onclick=()=>{crops.splice(i,1);list();notify();};box.append(b);
-    });
-    q('artConfirmLabel').hidden=!crops.length;
-  }
-  function point(e){const r=source.getBoundingClientRect();return {x:clamp((e.clientX-r.left)*source.width/r.width,0,source.width),y:clamp((e.clientY-r.top)*source.height/r.height,0,source.height)};}
-  source.onpointerdown=e=>{if(!working)return;start=point(e);selection=null;source.setPointerCapture(e.pointerId);};
-  source.onpointermove=e=>{if(!start)return;const p=point(e);selection={x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y)};renderSource();};
-  source.onpointerup=()=>{start=null;};source.onpointercancel=()=>{start=null;selection=null;renderSource();};
-  q('artAdd').onclick=()=>{if(!selection||selection.w<12||selection.h<12||crops.length>=9)return;const crop={...selection,round:false};crops.push(crop);selection=null;renderSource();list();notify();
-    const current=version,src=working;
-    import('./combo-segment.js?v=20261215-produtos').then(m=>m.segmentCrops(src,[crop])).then(([cut])=>{
-      if(current===version&&crops.includes(crop)&&cut){crop.cutout=cut;notify();}
-    }).catch(()=>{});};
-  q('artErase').onclick=()=>{if(!selection||selection.w<3||selection.h<3||!working)return;eraseArea(working,selection);selection=null;renderSource();notify();};
-  q('artReset').onclick=()=>{if(!original)return;working.getContext('2d').drawImage(original,0,0);crops=[];selection=null;renderSource();list();notify();};
-  q('artConfirm').onchange=()=>{confirmed=q('artConfirm').checked;onChange(render(),confirmed);};
-  function clear(){container.inert=false;version++;original=null;working=null;crops=[];selection=null;start=null;container.hidden=true;onChange('',false);q('artAdjust').open=false;}
-  async function load(data){
-    clear();const current=version;container.hidden=false;container.inert=true;status.textContent='Analisando produtos e textos da arte…';
-    try {
-      const img=await imageFrom(data);if(current!==version)return null;
-      const scale=Math.min(1,1200/Math.max(img.width,img.height));
-      original=canvas(Math.max(2,Math.round(img.width*scale)),Math.max(2,Math.round(img.height*scale)));
-      original.getContext('2d').drawImage(img,0,0,original.width,original.height);
-      working=canvas(original.width,original.height);working.getContext('2d').drawImage(original,0,0);
-      renderSource();q('artAdjust').open=true;
-      const [ocr,vision]=await Promise.allSettled([
-        import('./combo-ocr.js?v=20261215-produtos').then(m=>m.readArtwork(original.toDataURL('image/png'))),
-        import('../assets/vision/food-vision.js').then(m=>m.detectFoods(original))
-      ]);
-      if(current!==version)return null;
-      const words=ocr.status==='fulfilled'?ocr.value.words:[];
-      if(words.length){
-        const ctx=working.getContext('2d',{willReadFrequently:true}),img=ctx.getImageData(0,0,working.width,working.height);
-        const buffer={img,src:new Uint8ClampedArray(img.data)};
-        for(const word of words)eraseArea(working,{x:word.x-2,y:word.y-2,w:word.w+4,h:word.h+4},buffer);
-        ctx.putImageData(img,0,0);
-      }
-      const foods=vision.status==='fulfilled'?vision.value:[];
-      crops=foods.slice(0,9).map(({box:[x,y,w,h],label})=>{
-        x=clamp(x,0,working.width-1);y=clamp(y,0,working.height-1);
-        return {x,y,w:Math.min(w,working.width-x),h:Math.min(h,working.height-y),round:label==='pizza'||label==='donut'};
-      }).filter(c=>c.w>=12&&c.h>=12);
-      if(crops.length){
-        try {
-          status.textContent='Separando os produtos do fundo…';
-          const {segmentCrops}=await import('./combo-segment.js?v=20261215-produtos');
-          const cuts=await segmentCrops(working,crops);
-          if(current!==version)return null;
-          crops.forEach((crop,i)=>{if(cuts[i])crop.cutout=cuts[i];});
-        }catch{/* Os recortes continuam disponíveis para ajuste manual. */}
-      }
-      status.textContent=crops.length?'Recortes sugeridos. Confira a prévia e ajuste se houver texto ou logo.':'Não foi possível identificar produtos. Selecione cada produto e clique em Adicionar recorte.';
-      renderSource();list();notify();
-      return suggestName(ocr.status==='fulfilled'?ocr.value.text:'',foods);
-    } catch {
-      if(current===version)status.textContent='Não foi possível preparar a arte. Escolha outra imagem.';
-      return null;
-    } finally {if(current===version)container.inert=false;}
-  }
-  return {load,clear,isConfirmed:()=>confirmed};
+  return {load,clear};
 }
