@@ -4,8 +4,9 @@ export function comboAvailable(product, day) {
 }
 
 export function comboEndDate(start, period) {
-  if (!validComboDate(start) || !['day','week','month'].includes(period)) return null;
+  if (!validComboDate(start) || !['day','days2','days3','days4','days5','week','month'].includes(period)) return null;
   const d = new Date(start + 'T12:00:00Z');
+  if (/^days[2-5]$/.test(period)) d.setUTCDate(d.getUTCDate() + Number(period.slice(-1)) - 1);
   if (period === 'week') d.setUTCDate(d.getUTCDate() + 6);
   if (period === 'month') {
     const original = d.getUTCDate();

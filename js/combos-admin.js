@@ -1,3 +1,4 @@
+import {createArtworkEditor} from './combo-artwork.js?v=20261215-produtos';
 const $ = id => document.getElementById(id);
 const api = window.SantoFornoApi;
 const apiBase = 'https://santo-forno-api.santo-forno-cardapio.workers.dev';
@@ -18,14 +19,14 @@ dialog.innerHTML = `
   <form id="comboForm" hidden>
     <h3 id="comboFormTitle">Novo combo</h3>
     <label>Arte do combo<input id="comboFile" type="file" accept="image/jpeg,image/png,image/webp"></label>
-    <p class="muted">Use uma imagem JPG, PNG ou WebP. A imagem será ajustada para o cardápio.</p>
+    <p class="muted">Envie a arte. O sistema sugere recortes dos produtos para o cardápio.</p><div id="comboArtwork" hidden></div>
     <img id="comboPreview" alt="Prévia da arte do combo" hidden>
     <label>Nome do combo<input id="comboName" maxlength="180" required placeholder="Ex.: Pizza + Coca-Cola"></label>
     <label>Descrição<textarea id="comboDescription" maxlength="500" rows="3" placeholder="O que acompanha o combo"></textarea></label>
-    <p class="muted" id="comboOcrStatus" role="status">O texto da arte será sugerido aqui. Você pode editar a descrição.</p>
+    <p class="muted">Descrição opcional, preenchida pelo estabelecimento.</p>
     <label>Preço (R$)<input id="comboPrice" type="number" min="0.01" max="100000" step="0.01" required></label>
     <div class="form-grid"><label>Data de início<input id="comboDate" type="date" required></label>
-    <label>Manter ativo por<select id="comboPeriod"><option value="day">1 dia</option><option value="week">1 semana</option><option value="month">1 mês</option></select></label></div>
+    <label>Manter ativo por<select id="comboPeriod"><option value="day">1 dia</option><option value="days2">2 dias</option><option value="days3">3 dias</option><option value="days4">4 dias</option><option value="days5">5 dias</option><option value="week">1 semana</option><option value="month">1 mês</option></select></label></div>
     <p class="muted" id="comboSchedule" role="status"></p>
     <label class="product-active"><input id="comboActive" type="checkbox" checked> Publicar automaticamente no período escolhido</label>
     <div class="actions"><button type="submit" id="comboSave">Salvar combo</button><button type="button" id="comboCancel" class="secondary">Cancelar edição</button></div>
@@ -33,13 +34,19 @@ dialog.innerHTML = `
   </form>`;
 document.body.append(dialog);
 const style = make('style');
-style.textContent = `#combosDialog{width:min(620px,calc(100vw - 28px));max-height:90vh;overflow:auto}#comboPreview{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px auto}#comboPreview[hidden],#comboForm[hidden]{display:none}.combo-list{display:grid;gap:8px}.combo-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #66513b;border-radius:12px;padding:12px}.combo-row small{display:block;color:#d6c5af}#comboForm{margin-top:18px;border-top:1px solid #66513b;padding-top:12px}#comboError{color:#ffb3a3}`;
+style.textContent = `#combosDialog{width:min(620px,calc(100vw - 28px));max-height:90vh;overflow:auto}#comboPreview{display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:12px;margin:12px auto}#comboPreview[hidden],#comboForm[hidden]{display:none}.combo-list{display:grid;gap:8px}.combo-row{display:flex;gap:12px;align-items:center;justify-content:space-between;border:1px solid #66513b;border-radius:12px;padding:12px}.combo-row small{display:block;color:#d6c5af}#comboForm{margin-top:18px;border-top:1px solid #66513b;padding-top:12px}#comboError{color:#ffb3a3}#comboArtwork[hidden],#artConfirmLabel[hidden]{display:none}#artSource{display:block;max-width:100%;max-height:340px;width:auto;height:auto;margin:10px auto;touch-action:none;cursor:crosshair}#artCrops{display:flex;flex-wrap:wrap;gap:6px}#artAdjust{margin:12px 0}#artConfirmLabel{margin:12px 0}`;
 document.head.append(style);
-let editing = '', imageData = '', selection = 0, previewUrl = '';
+let editing = '', imageData = '', selection = 0, previewUrl = '', artworkConfirmed = false, artworkPending = false;
+const artwork=createArtworkEditor($('comboArtwork'),(data,confirmed)=>{
+  imageData=data; artworkConfirmed=confirmed;
+  if(data){$('comboPreview').src=data;$('comboPreview').hidden=false;}
+  else {$('comboPreview').removeAttribute('src');$('comboPreview').hidden=true;}
+});
 function endDate(start,period) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) return '';
   const d = new Date(start + 'T12:00:00Z');
   if (!Number.isFinite(d.getTime())) return '';
+  if (/^days[2-5]$/.test(period)) d.setUTCDate(d.getUTCDate()+Number(period.slice(-1))-1);
   if (period === 'week') d.setUTCDate(d.getUTCDate()+6);
   if (period === 'month') {
     const original=d.getUTCDate(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth()+1);
@@ -61,7 +68,7 @@ function clearPreview() {
   $('comboPreview').hidden = true;
 }
 function closeForm() {
-  selection++; editing = ''; imageData = ''; clearPreview();
+  selection++; editing = ''; artworkPending=false; artwork.clear(); imageData = ''; artworkConfirmed=false; clearPreview();
   $('comboForm').reset(); $('comboForm').hidden = true; $('comboError').textContent = '';
 }
 async function editCombo(p) {
@@ -72,7 +79,6 @@ async function editCombo(p) {
   $('comboPrice').value = p ? (p.cents / 100).toFixed(2) : '';
   $('comboDate').value = p?.availableOn || today();
   $('comboPeriod').value = p?.period || 'day'; showSchedule();
-  $('comboOcrStatus').textContent='O texto da arte será sugerido aqui. Você pode editar a descrição.';
   $('comboActive').checked = p ? p.active : true;
   $('comboForm').hidden = false;
   $('comboForm').scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -118,29 +124,25 @@ async function prepareImage(file) {
   } finally { bitmap.close(); }
 }
 $('comboFile').onchange = async () => {
-  const current = ++selection, file = $('comboFile').files[0];
-  imageData = ''; clearPreview(); $('comboError').textContent = '';
-  if (!file) return;
-  $('comboSave').disabled = true;
+  const current=++selection,file=$('comboFile').files[0];
+  artwork.clear(); artworkPending=!!file; clearPreview(); $('comboError').textContent='';
+  $('comboSave').disabled=!!file;
+  if(!file)return;
   try {
-    const data = await prepareImage(file);
-    if (current !== selection) return;
-    imageData = data; $('comboPreview').src = data; $('comboPreview').hidden = false;
-    const descriptionAtStart=$('comboDescription').value;
-    $('comboOcrStatus').textContent='Lendo o texto da arte… Você já pode editar a descrição.';
-    import('./combo-ocr.js?v=20261215-periodos').then(m=>m.readArtwork(data)).then(text=>{
-      if (current !== selection) return;
-      if (text && $('comboDescription').value === descriptionAtStart) $('comboDescription').value=text;
-      $('comboOcrStatus').textContent=text ? 'Texto sugerido. Confira e edite como desejar.' : 'Não encontramos texto legível na arte. Escreva a descrição do combo.';
-    }).catch(()=>{
-      if (current === selection) $('comboOcrStatus').textContent='Não foi possível ler a arte. Você pode preencher a descrição manualmente.';
-    });
-  } catch (e) { if (current === selection) { $('comboError').textContent = e.message || 'Não foi possível ler a imagem.'; $('comboFile').value = ''; } }
-  finally { if (current === selection) $('comboSave').disabled = false; }
+    const data=await prepareImage(file);
+    if(current!==selection)return;
+    const name=await artwork.load(data);
+    if(current!==selection)return;
+    if(name&&!$('comboName').value.trim())$('comboName').value=name;
+  } catch(e) {
+    if(current===selection){$('comboError').textContent=e.message||'Não foi possível ler a imagem.';$('comboFile').value='';}
+  } finally {
+    if(current===selection){artworkPending=false;$('comboSave').disabled=false;}
+  }
 };
 $('comboForm').onsubmit = async e => {
   e.preventDefault(); $('comboError').textContent = '';
-  if (!editing && !imageData) { $('comboError').textContent = 'Envie a arte do combo antes de salvar.'; return; }
+  if (artworkPending || ($('comboFile').files.length && (!imageData || !artworkConfirmed)) || (!editing && !imageData)) { $('comboError').textContent = 'Prepare os recortes e confirme que a imagem mostra somente os produtos.'; return; }
   const cents = Math.round(Number($('comboPrice').value) * 100);
   if (!Number.isSafeInteger(cents) || cents < 1) { $('comboError').textContent = 'Informe um preço válido.'; return; }
   const payload = {name:$('comboName').value.trim(),description:$('comboDescription').value.trim(),cents,availableOn:$('comboDate').value,period:$('comboPeriod').value,active:$('comboActive').checked};
