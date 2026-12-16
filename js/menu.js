@@ -62,16 +62,38 @@ function getTrackedOrders(){try{const a=JSON.parse(localStorage.getItem(tracking
 function saveTrackedOrder(order){const rows=getTrackedOrders().filter(x=>x.id!==order.id);rows.unshift({...order});try{localStorage.setItem(trackingKey,JSON.stringify(rows.slice(0,20)))}catch{}}
 function renderTracking(rows){
  const list=$('trackingList');
- if(!rows.length){list.replaceChildren(el('p','Seus pedidos aparecerão aqui depois que você finalizar um pedido.','note'));return}
+ if(!rows.length){list.replaceChildren(el('p','Nenhum pedido salvo neste navegador. Pedidos feitos neste aparelho aparecem aqui após a confirmação.','note'));return}
  list.replaceChildren(...rows.map(order=>{
    const card=el('article',null,'tracking-card');
    card.append(el('h3','Pedido #'+order.id),el('p',order.createdAt?new Date(order.createdAt).toLocaleString('pt-BR'):'Pedido enviado agora'),window.ClickFoodJourney.render(order));
    return card;
  }));
 }
-async function refreshTracking(){const rows=getTrackedOrders();const updated=await Promise.all(rows.map(async row=>{if(['completed','cancelled'].includes(row.status))return row;try{const info=await window.SantoFornoApi.request('/api/orders/'+encodeURIComponent(row.id)+'/tracking?token='+encodeURIComponent(row.token));return {...row,status:info.status||row.status,createdAt:info.createdAt||row.createdAt}}catch{return row}}));updated.forEach(saveTrackedOrder);renderTracking(updated)}
-function openTracking(){renderTracking(getTrackedOrders());document.getElementById('trackingDialog').showModal();refreshTracking();clearInterval(window.__santoTrackingTimer);window.__santoTrackingTimer=setInterval(()=>{if(document.getElementById('trackingDialog').open)refreshTracking()},15000)}
-document.getElementById('trackOrdersOpen').onclick=openTracking;document.getElementById('trackingClose').onclick=()=>document.getElementById('trackingDialog').close();document.getElementById('trackingRefresh').onclick=refreshTracking;document.getElementById('orderFeedbackTrack').onclick=()=>{document.getElementById('orderFeedback').hidden=true;openTracking()};function cfPhone(v){let n=String(v||'').replace(/\D/g,'');if((n.length===12||n.length===13)&&n.startsWith('55'))n=n.slice(2);return /^[1-9][0-9][0-9]{8,9}$/.test(n)?n:''}profileForm.onsubmit=e=>{e.preventDefault();if(!cfPhone(pf.phone.value)){$('profileMessage').textContent='Informe WhatsApp válido com DDD.';pf.phone.focus();return}for(const f of [pf.name,pf.street,pf.district,pf.noNumber.checked?pf.reference:pf.number]){if(!f.value.trim()){f.setCustomValidity('Preencha este campo.');f.reportValidity();f.setCustomValidity('');return}}const name=pf.name.value.trim(),address={street:pf.street.value.trim(),number:pf.noNumber.checked?'':pf.number.value.trim(),district:pf.district.value.trim(),reference:pf.reference.value.trim(),complement:pf.complement.value.trim(),noNumber:pf.noNumber.checked};try{localStorage.setItem(profileKey,JSON.stringify({name,phone:cfPhone(pf.phone.value),address}));profile=getProfile();refreshProfileButton();form.elements.name.value=name;lastTypedName=normalizeName(name);addressChoice='';updateRemember();$('profileDialog').close()}catch{$('profileMessage').textContent='Não foi possível salvar neste navegador.'}};
+let trackingBusy=false;
+async function refreshTracking(){
+  if(trackingBusy)return;trackingBusy=true;
+  const rows=getTrackedOrders(),message=$('trackingMessage');let failed=0;
+  try{
+    message.hidden=true;
+    const updated=await Promise.all(rows.map(async row=>{
+      if(['completed','cancelled'].includes(row.status))return row;
+      try{const info=await window.SantoFornoApi.request('/api/orders/'+encodeURIComponent(row.id)+'/tracking?token='+encodeURIComponent(row.token));return {...row,status:info.status||row.status,createdAt:info.createdAt||row.createdAt}}
+      catch{failed++;return row}
+    }));
+    updated.forEach(saveTrackedOrder);renderTracking(updated);
+    if(failed){message.textContent='Não foi possível atualizar alguns pedidos agora. Tente novamente em Atualizar pedidos.';message.hidden=false}
+  }finally{trackingBusy=false}
+}
+function openTracking(){
+  const checkout=$('checkout'),dialog=$('trackingDialog');if(checkout.open)checkout.close();
+  renderTracking(getTrackedOrders());if(!dialog.open)dialog.showModal();refreshTracking();
+  clearInterval(window.__santoTrackingTimer);window.__santoTrackingTimer=setInterval(()=>{if(dialog.open)refreshTracking()},15000)
+}
+$('trackOrdersOpen').onclick=openTracking;$('cartTrackOrders').onclick=openTracking;
+$('trackingClose').onclick=()=>$('trackingDialog').close();$('trackingRefresh').onclick=refreshTracking;
+$('trackingDialog').addEventListener('close',()=>clearInterval(window.__santoTrackingTimer));
+$('orderFeedbackTrack').onclick=()=>{$('orderFeedback').hidden=true;openTracking()};
+function cfPhone(v){let n=String(v||'').replace(/\D/g,'');if((n.length===12||n.length===13)&&n.startsWith('55'))n=n.slice(2);return /^[1-9][0-9][0-9]{8,9}$/.test(n)?n:''}profileForm.onsubmit=e=>{e.preventDefault();if(!cfPhone(pf.phone.value)){$('profileMessage').textContent='Informe WhatsApp válido com DDD.';pf.phone.focus();return}for(const f of [pf.name,pf.street,pf.district,pf.noNumber.checked?pf.reference:pf.number]){if(!f.value.trim()){f.setCustomValidity('Preencha este campo.');f.reportValidity();f.setCustomValidity('');return}}const name=pf.name.value.trim(),address={street:pf.street.value.trim(),number:pf.noNumber.checked?'':pf.number.value.trim(),district:pf.district.value.trim(),reference:pf.reference.value.trim(),complement:pf.complement.value.trim(),noNumber:pf.noNumber.checked};try{localStorage.setItem(profileKey,JSON.stringify({name,phone:cfPhone(pf.phone.value),address}));profile=getProfile();refreshProfileButton();form.elements.name.value=name;lastTypedName=normalizeName(name);addressChoice='';updateRemember();$('profileDialog').close()}catch{$('profileMessage').textContent='Não foi possível salvar neste navegador.'}};
 $('profileDelete').onclick=()=>{if(!confirm('Apagar os dados salvos neste aparelho?'))return;try{localStorage.removeItem(profileKey)}catch{$('profileMessage').textContent='Não foi possível apagar os dados.';return}profile=null;form.elements.name.value='';lastTypedName='';filledFrom='';addressChoice='';clearAddressFields();updateRemember();refreshProfileButton();$('profileDialog').close()};
 function syncAddress(){const delivery=isDelivery(),without=delivery&&form.elements.noNumber.checked;document.getElementById("checkoutPhoneField").hidden=false;form.elements.checkoutPhone.required=true;if(delivery&&profile?.phone&&!form.elements.checkoutPhone.value)form.elements.checkoutPhone.value=profile.phone;$('address').hidden=!delivery;$('deliveryFreeNote').hidden=!delivery;$('tableField').hidden=!isTable();$('pickupNotice').hidden=delivery||isTable();form.elements.table.required=isTable();for(const n of ['street','district'])form.elements[n].required=delivery;form.elements.number.required=delivery&&!without;form.elements.number.disabled=without;form.elements.reference.required=without;$('refRequired').hidden=!without;$('openReference').hidden=!without}
 function progress(){const steps=isDelivery()?['Identificação e endereço','Pagamento']:isTable()?['Identificação e mesa']:['Identificação para retirada','Pagamento'];const position=step==='details'?0:1;$('checkoutProgress').replaceChildren(...steps.map((name,i)=>{const n=el('span',(i+1)+'. '+name,i===position?'active':i<position?'done':'');if(i===position)n.setAttribute('aria-current','step');return n}))}
