@@ -15,7 +15,147 @@ const productPhotoGroups=[["pizza-salgadas-alcatra-mostarda","pizza-salgadas-bac
 const productPhotoMap=new Map(productPhotoGroups.flatMap((group,atlas)=>group.map((id,index)=>[id,{atlas:atlas+1,row:Math.floor(index/4),col:index%4}])));
 const referenceFoodGroups=[{"file":"pizza-real-01.jpg","ids":["pizza-salgadas-alcatra-mostarda","pizza-salgadas-bacon","pizza-salgadas-bacon-catupiry","pizza-salgadas-bacon-ovo","pizza-salgadas-baiana","pizza-salgadas-bergamo","pizza-salgadas-calabresa-acebolada","pizza-salgadas-calabresa-sem-cebola","pizza-salgadas-carbonara","promo-pizza-coca","pizza-salgadas-do-chefao","pizza-salgadas-do-chefe"]},{"file":"pizza-real-02.jpg","ids":["pizza-salgadas-frango-catupiry","pizza-salgadas-frango-cremoso-bacon","pizza-salgadas-lombo-catupiry","pizza-salgadas-lombo-queijo","pizza-salgadas-palmito","pizza-salgadas-pimentao-catupiry","pizza-salgadas-portuguesa","pizza-salgadas-presunto-catupiry","pizza-salgadas-quatro-queijos","pizza-salgadas-strogonoff-bovino","pizza-salgadas-strogonoff-frango","pizza-salgadas-suprema"]},{"file":"pizza-real-03.jpg","ids":["pizza-salgadas-vegetariana","pizza-doces-brigadeiro-confete","pizza-doces-charge","pizza-doces-moda-casa","pizza-doces-nevada","pizza-doces-ninho","pizza-doces-nutella","pizza-doces-prestigio","pizza-doces-romeu-julieta","pizza-doces-tres-sabores"]},{"file":"esfiha-real-01.jpg","ids":["esfiha-bis-ao-leite","esfiha-bis-branco","esfiha-calabresa-queijo","esfiha-carne-alho-frito","esfiha-carne-moida","esfiha-chocolate-branco-uva","esfiha-chocolate-confete","esfiha-chocolate-pacoca","esfiha-amendoim-pacoca","esfiha-frango-cheddar","esfiha-frango-bacon-catupiry","esfiha-frango-bacon-cheddar"]},{"file":"esfiha-real-02.jpg","ids":["esfiha-milho-queijo","esfiha-morango","esfiha-nevada-banana","esfiha-ninho-morango","esfiha-nutella-morango","esfiha-pistache","esfiha-prestigio","esfiha-presunto-mussarela-catupiry","esfiha-romeu-julieta","esfiha-tres-queijos"]}];
 const referenceFoodMap=new Map(referenceFoodGroups.flatMap(group=>group.ids.map((id,index)=>[id,{file:group.file,row:Math.floor(index/4),col:index%4}])));
-function applyProductPhoto(node,item){if(item.imagePath&&new RegExp("^/api/combos/custom-combo-[a-f0-9]{16}/image$").test(item.imagePath)){node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("https://santo-forno-api.santo-forno-cardapio.workers.dev'+item.imagePath+'")';node.style.backgroundSize='cover';node.style.backgroundRepeat='no-repeat';node.style.backgroundPosition='center';node.textContent='';return}if(item.category==='bebidas'){const drink=String(item.description||'')+' '+String(item.label||'');node.style.aspectRatio='1 / 1';const category=/suco|laranja/i.test(drink)?'suco':/cerveja|chopp|long neck|skol|brahma|antarctica|heineken|corona|original|eisenbahn|stella|budweiser/i.test(drink)?'cerveja':'refri';node.style.backgroundImage='url("assets/bebida-'+category+'.jpg")';node.style.backgroundSize='cover';node.style.backgroundPosition='center';node.textContent='';return}const key=item.pizzaSelected?item.id.replace(/-(grande|big|metro)$/,''):item.id;const specialBurger=['lanches-santo-hamburguer','lanches-do-chefe'].indexOf(key);const tile=specialBurger>=0?{file:'lanches-especiais.jpg',row:0,col:specialBurger,wide:true}:referenceFoodMap.get(key)||productPhotoMap.get(key);node.style.backgroundImage='';node.style.backgroundSize='';node.style.backgroundPosition='';node.style.aspectRatio='';if(!tile)return;node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("'+(tile.file||'catalog-'+String(tile.atlas).padStart(2,'0')+'.jpg')+'")';node.style.backgroundSize=tile.wide?'200% 100%':'400% 300%';node.style.backgroundPosition=tile.wide?tile.col*100+'% 50%':(tile.col*100/3)+'% '+(tile.row*50)+'%';node.textContent='';}
+// Product-specific beverage packshots. Unspecified brands and prepared drinks use reference photos.
+const beveragePhotos={
+  "bebida-antarctica-1l": {
+    "url": "https://www.pontocertoconveniencia.com.br/media/catalog/product/cache/1/image/9df78eab33525d08d6e5fb8d27136e95/a/n/antarctica-litrao.jpg",
+    "source": "https://www.pontocertoconveniencia.com.br/cerveja-antarctica-pilsen-1-litro-retornavel"
+  },
+  "bebida-skol-1l": {
+    "url": "https://instadelivery-public.nyc3.cdn.digitaloceanspaces.com/itens/tVzC9BPQ133Lj5WRPCt7dVOnQ47QmIvlY8uPJi5j.jpg",
+    "source": "https://instadelivery.com.br/brascuba"
+  },
+  "bebida-brahma-1l": {
+    "url": "https://assets.ibecom.com.br/ib.item.image.large/l-f8a2cdcdfd064b4593152020fc0b72d0.jpeg",
+    "source": "https://www.supersandy.com.br/p/Cerveja-Brahma-Chopp-1L-Garrafa"
+  },
+  "bebida-original-600": {
+    "url": "https://supermercadobarbosa.loji.com.br/storage/uploads/TGGisQrmKWdVpDnhdtqK2sAppLwlM9gnmWy4fVK8.jpg",
+    "source": "https://supermercadobarbosa.loji.com.br/produto/78905351/cerv-antarctica-original-600ml-one-way"
+  },
+  "bebida-skol-600": {
+    "url": "https://duisktnou8b89.cloudfront.net/img/items/643749f3069f8.png",
+    "source": "https://delivery.armazemdacerveja.com.br/meuarmazem/americana"
+  },
+  "bebida-brahma-600": {
+    "url": "https://zecadogole.app/products/cerveja-brahma-retornavel-600ml-161.png",
+    "source": "https://zecadogole.app/categoria/cervejas"
+  },
+  "bebida-antarctica-600": {
+    "url": "https://marketplace.loji.com.br/storage/uploads/9tfEaDWsJJvNSxbPqt457lxpVsaOUe6FzgGF7zbk.jpg",
+    "source": "https://marketplace.loji.com.br/distribuidoravga/produto/78905276/antarctica-pilsen-600ml"
+  },
+  "bebida-heineken-600": {
+    "url": "https://cdn.awsli.com.br/600x700/2816/2816282/produto/361737525/6a837fa61f8e6e0c11816ef6b15a06d5-5gczgbw898.jpg",
+    "source": "https://www.dz9conveniencia.com.br/cerveja-heineken-600ml"
+  },
+  "bebida-corona-long": {
+    "url": "https://static.ab.gr/medias/sys_master/h35/h8d/9998456160286.jpg",
+    "source": "https://www.ab.gr/el/eshop/Kava-anapsyktika-nera-xiroi-karpoi/Mpyres/Mpyres-Lager/Mpyra-Corona-Extra-Fiali-330ml/p/7668667"
+  },
+  "bebida-heineken-long": {
+    "url": "https://machadocarnes.agilecdn.com.br/183.jpg?v=474-2226507417",
+    "source": "https://www.machadocarnes.com.br/cerveja-heineken-long-neck-330ml-183-1"
+  },
+  "bebida-heineken-zero-long": {
+    "url": "https://machadocarnes.agilecdn.com.br/3593.jpg?v=474-1803410713",
+    "source": "https://www.machadocarnes.com.br/cerveja-heineken-zero-long-neck-330ml-3593-1"
+  },
+  "bebida-budweiser-long": {
+    "url": "https://www.extramercado.com.br/img/uploads/1/452/33197452.png",
+    "source": "https://www.extramercado.com.br/produto/412696/cerveja-budweiser-american-lager-330ml-long-neck"
+  },
+  "bebida-eisenbahn-long": {
+    "url": "https://savegnagoio.vtexassets.com/arquivos/ids/468481/CervejaEisenbahn355mlLongNeckPil1.jpg?v=638802537351200000",
+    "source": "https://www.savegnago.com.br/cerveja-eisenbahn-355ml-long-neck-pilsen/p"
+  },
+  "bebida-stella-long": {
+    "url": "https://bemol.vtexassets.com/arquivos/ids/187508/230342.jpg?v=639034374265500000",
+    "source": "https://www.bemol.com.br/cerveja-stella-artois-long-neck-330ml-01-unidade/p"
+  },
+  "bebida-coca-2l": {
+    "url": "https://www.jauserve.com.br/dw/image/v2/BFJL_PRD/on/demandware.static/-/Sites-jauserve-master/default/dwcfb6d6ed/7894900027013.png?sw=1800",
+    "source": "https://www.jauserve.com.br/on/demandware.store/Sites-JauServe-Site/pt_BR/Product-Show?pid=7894900027013"
+  },
+  "bebida-coca-zero-2l": {
+    "url": "https://comper.vteximg.com.br/arquivos/ids/188984-1000-1000/158666.jpg?v=637593721825400000",
+    "source": "https://www.comper.com.br/refrigerante-coca-cola-zero-acucar-pet-2-litros/p"
+  },
+  "bebida-sprite-2l": {
+    "url": "https://static.paodeacucar.com/img/uploads/1/303/24164303.jpg",
+    "source": "https://www.paodeacucar.com/produto/412933/especial/"
+  },
+  "bebida-coca-1l": {
+    "url": "https://www.sondadelivery.com.br/Arquivos/ProdutosSku/1489526/7894900011715-%281%29.jpg",
+    "source": "https://www.sondadelivery.com.br/delivery/produto/refrigerante-original-coca-cola-pet-1l/1000007816"
+  },
+  "bebida-coca-lata": {
+    "url": "https://carrefourbr.vtexassets.com/arquivos/ids/169443973/e563d00c594343e7966da940c227c286.jpg?v=638598909900800000",
+    "source": "https://www.carrefour.com.br/refrigerante-cocacola-lata-350ml-6-latas-mp933173622/p"
+  },
+  "bebida-coca-zero-lata": {
+    "url": "https://images.tcdn.com.br/img/img_prod/1306939/coca_cola_lata_350ml_zero_11529_1_0ec41a67796121b8971db4c863b4a78c.png",
+    "source": "https://www.farmacianovabrasil.com.br/conveniencia/bebidas/refrigerante/coca-cola-lata-350ml-zero"
+  },
+  "bebida-fanta-uva-lata": {
+    "url": "https://zonasul.vtexassets.com/arquivos/ids/4042349/VF4qT-qqCUAAAAAAAAijPw.jpg?v=639197656509830000",
+    "source": "https://www.zonasul.com.br/refrigerante-fanta-uva-lata-350ml-117056/p"
+  },
+  "bebida-fanta-laranja-lata": {
+    "url": "https://www.paodeacucar.com/img/uploads/1/115/32978115.png",
+    "source": "https://www.paodeacucar.com/produto/76272/refrigerante-laranja-fanta-lata-350ml"
+  },
+  "bebida-guarana-lata": {
+    "url": "https://farmaciaindiana.vtexassets.com/arquivos/ids/371897-800-auto?aspect=true&height=auto&v=638895888421230000&width=800",
+    "source": "https://www.farmaciaindiana.com.br/refrigerante-guarana-antarctica-350ml/p"
+  },
+  "bebida-sprite-lemon-fresh": {
+    "url": "https://assets.instabuy.app.br/ib.item.image.large/l-6c8688c00a2d4348be60c86bf3a9607d.png",
+    "source": "https://giroconveniencia.instabuy.com.br/p/Refrigerante-Sprite-Lemon-Fresh-Lata-310ml"
+  },
+  "bebida-tonica-limao": {
+    "url": "https://www.fys.com.br/media/cepmgkrt/fys-produtos_hero-sombra-600x600-tonica.webp",
+    "source": "https://www.fys.com.br/produtos/tonica-com-toque-de-limao-siciliano/"
+  },
+  "bebida-powerade": {
+    "url": "https://drogaleste.vtexassets.com/arquivos/ids/245982/isotonico-powerade-sport-mix-de-frutas-500ml-1.jpg?v=638622595920800000",
+    "source": "https://www.drogaleste.com.br/isotonico-powerade-mix-de-frutas-500ml-1370/p"
+  },
+  "bebida-red-bull": {
+    "url": "https://dcdn-us.mitiendanube.com/stores/002/170/985/products/8a3f72bed0b3f5932b0658903b4fcb87-4d49de0add73c6ec8c17053280589348-1024-1024.png",
+    "source": "https://www.techshed.com.br/produtos/energetico-red-bull-energy-drink-lata-250ml/"
+  },
+  "bebida-monster": {
+    "url": "https://imgcentauro-a.akamaihd.net/1300x1300/95890100A2.jpg",
+    "source": "https://www.centauro.com.br/energetico-monster-energy-473ml-958901.html"
+  },
+  "bebida-agua-com-gas": {
+    "url": "https://static.kuma.tridge.com/2026-03-13/images/product_thumbnails/sparkling-natural-mineral-water.jpg",
+    "source": "https://www.tridge.com/market-overview/sparkling-natural-mineral-water/MN"
+  },
+  "bebida-agua-natural": {
+    "url": "https://czechcourse.com/images/by-id/5a5c57e9-bb89-4f72-b8d5-2a5f2eccb179.png",
+    "source": "https://czechcourse.com/en/word/voda-1"
+  },
+  "bebida-chopp-300": {
+    "url": "https://images.tcdn.com.br/img/img_prod/1158278/caneca_de_cerveja_lunita_caneca_chopp_libbey_300ml_ruvolo_90097_1_c004b6dda306b29077b1f891108f0606.jpg",
+    "source": "https://loja.ruvolo.com.br/caneca-de-cerveja-lunita-caneca-chopp-libbey-300-ml-ruvolo"
+  },
+  "bebida-chopp-torre": {
+    "url": "https://salvadorcomercial.com.br/cdn/shop/files/original_image_58d95da4-80ac-4203-96ba-7c1adc838a70.jpg?v=1751546388&width=1445",
+    "source": "https://salvadorcomercial.com.br/products/torre-de-chopp-bebida-gelada-bar-restaurante-3-5l-prtc-35-progas-p43326"
+  },
+  "bebida-suco-laranja": {
+    "url": "https://www.merkur.de/assets/images/35/737/35737078-ein-glas-orangensaft-das-mit-einer-orangenscheibe-verziert-ist-daneben-liegen-zwei-weitere-orangen-3Zec.jpg",
+    "source": "https://www.merkur.de/leben/genuss/einfache-tricks-fuer-maximalen-saft-aus-jeder-zitrusfrucht-93710807.html"
+  },
+  "bebida-jarra-laranja": {
+    "url": "https://media.airedesantafe.com.ar/p/91686d5e5784172f3a642d6373c10da9/adjuntos/268/imagenes/003/871/0003871933/1200x675/smart/jugonaranjajpg.jpg",
+    "source": "https://www.airedesantafe.com.ar/recetas/como-hacer-un-litro-jugo-naranja-solo-dos-naranjas-el-truco-que-casi-nadie-conoce-n606560"
+  }
+};
+function applyDrinkPhoto(node,item){const photo=beveragePhotos[item.id];node.style.aspectRatio='1 / 1';node.style.backgroundImage='none';node.style.backgroundSize='';node.style.backgroundPosition='';node.textContent='';node.classList.add('drink-product-photo');const fallback=()=>{node.classList.add('drink-photo-missing');const placeholder=document.createElement('span');placeholder.className='drink-photo-placeholder';placeholder.textContent='🥤';node.replaceChildren(placeholder)};if(!photo){fallback();return}const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.className='drink-packshot';img.onerror=()=>{if(img.parentNode===node)fallback()};node.append(img);img.src=photo.url;}
+function applyProductPhoto(node,item){node.classList.remove('drink-product-photo','drink-photo-missing');if(item.imagePath&&new RegExp("^/api/combos/custom-combo-[a-f0-9]{16}/image$").test(item.imagePath)){node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("https://santo-forno-api.santo-forno-cardapio.workers.dev'+item.imagePath+'")';node.style.backgroundSize='cover';node.style.backgroundRepeat='no-repeat';node.style.backgroundPosition='center';node.textContent='';return}if(item.category==='bebidas'){applyDrinkPhoto(node,item);return}const key=item.pizzaSelected?item.id.replace(/-(grande|big|metro)$/,''):item.id;const specialBurger=['lanches-santo-hamburguer','lanches-do-chefe'].indexOf(key);const tile=specialBurger>=0?{file:'lanches-especiais.jpg',row:0,col:specialBurger,wide:true}:referenceFoodMap.get(key)||productPhotoMap.get(key);node.style.backgroundImage='';node.style.backgroundSize='';node.style.backgroundPosition='';node.style.aspectRatio='';if(!tile)return;node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("'+(tile.file||'catalog-'+String(tile.atlas).padStart(2,'0')+'.jpg')+'")';node.style.backgroundSize=tile.wide?'200% 100%':'400% 300%';node.style.backgroundPosition=tile.wide?tile.col*100+'% 50%':(tile.col*100/3)+'% '+(tile.row*50)+'%';node.textContent='';}
 const hoursFormatter=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const testOrdersAlwaysOpen=false; // Desativar após os testes para voltar ao horário cadastrado.
 function businessStatus(date=new Date()){if(testOrdersAlwaysOpen)return {open:true,message:'Pedidos de teste liberados em qualquer horário.'};const parts=Object.fromEntries(hoursFormatter.formatToParts(date).map(p=>[p.type,p.value]));const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],names=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];const day=days.indexOf(parts.weekday),minutes=Number(parts.hour)*60+Number(parts.minute),closing=day===0||day===6?1380:1350;const open=minutes>=1110&&minutes<closing;if(open)return {open,message:'Recebendo pedidos até '+(closing===1380?'23h':'22h30')+'.'};if(minutes<1110)return {open,message:'Abrimos hoje às 18h30.'};let next=(day+1)%7;return {open,message:'Abrimos '+names[next]+' às 18h30.'}}
@@ -26,7 +166,7 @@ async function refreshAvailability(){if(availabilityBusy)return;availabilityBusy
 function syncBusinessHours(){const status=currentAvailability(),pill=$('storeStatus'),notice='Pedidos indisponíveis no momento. '+status.message;const label=status.open?'● Aberto agora':remoteAvailability?'● Fechado agora':'● Consultando horário';if(pill.textContent!==label)pill.textContent=label;pill.classList.toggle('is-open',status.open);pill.classList.toggle('is-closed',!status.open);if($('hoursMessage').textContent!==status.message)$('hoursMessage').textContent=status.message;for(const id of ['catalogClosed','detailClosed','checkoutClosed']){$(id).hidden=status.open;$(id).textContent=notice}document.querySelectorAll('.card-add,.cart-increase').forEach(b=>{b.disabled=!status.open;b.title=status.open?'':notice});$('detailAdd').disabled=!status.open||!selectedVariant;$('submit').disabled=sendingOrder||!status.open||!items.some(i=>cart[i.id]>0)||(step==="payment"&&(!form.elements.payment.value||(form.elements.payment.value==="PIX"&&!pixWasCopied)));}
 $('sizeHint').textContent='Selecione Grande, Big ou Pizza de 1 m para ver os sabores disponíveis.';
 document.querySelector('.size-heading span').textContent='Depois, escolha os sabores';
-function applyCategoryPhoto(node,category){const column={jantas:0,porcoes:1,hotdogs:2}[category];if(column===undefined)return false;node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("assets/food-categories.png")';node.style.backgroundSize='300% 100%';node.style.backgroundPosition=(column*50)+'% center';node.textContent='';return true;}
+function applyCategoryPhoto(node,category){node.classList.remove('drink-product-photo','drink-photo-missing');const column={jantas:0,porcoes:1,hotdogs:2}[category];if(column===undefined)return false;node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("assets/food-categories.png")';node.style.backgroundSize='300% 100%';node.style.backgroundPosition=(column*50)+'% center';node.textContent='';return true;}
 const pizzaStyle=document.createElement('style');pizzaStyle.textContent='.size-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.flavor-picker{margin:12px 0;padding:12px;border:1px solid #6b4931;border-radius:14px;background:#211d1a}.flavor-picker p{margin:4px 0 9px}.flavor-heading{display:block;font-size:16px}.flavor-count{font-weight:800;color:#f4b764}.flavor-group{margin:12px 0 0}.flavor-group h3{position:sticky;top:0;z-index:1;background:#211d1a;color:#f4b764;font-size:13px;font-weight:800;padding:9px 0 6px;border-bottom:1px solid #594332}.flavor-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:8px}.flavor-option{display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;align-items:center;min-width:0;padding:8px;text-align:left;color:#fff4e4;background:#2c241e;border:1px solid #584331;border-radius:12px;cursor:pointer}.flavor-option.selected{border-color:#f2a33c;background:#3c2b1c;box-shadow:0 0 0 1px #f2a33c55}.flavor-option:disabled{opacity:.48;cursor:not-allowed}.flavor-photo{display:block;width:58px;height:58px;aspect-ratio:1/1;border-radius:9px;background-color:#1a1511;background-size:cover;background-position:center}.flavor-copy{display:grid;gap:3px;min-width:0}.flavor-copy strong{font-size:13px;line-height:1.15}.flavor-copy small{font-size:11px;line-height:1.25;color:#d6c8b7;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.flavor-price{font-size:11px;font-weight:800;color:#ffc16b}.size-copy strong{font-size:14px}.size-tab{padding:7px}@media(max-width:480px){.flavor-picker{padding:10px;margin:10px 0}.flavor-cards{grid-template-columns:1fr;gap:7px}.flavor-option{grid-template-columns:62px minmax(0,1fr);padding:7px}.flavor-photo{width:62px;height:62px}.flavor-copy strong{font-size:14px}.flavor-copy small{font-size:12px;-webkit-line-clamp:2}}';document.head.append(pizzaStyle);
 const flavorPicker=el('section',null,'flavor-picker');flavorPicker.hidden=true;$('detailChosenSize').after(flavorPicker);
 let chosenFlavors=[];
