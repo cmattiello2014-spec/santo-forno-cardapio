@@ -12,3 +12,7 @@ body::before{left:0}body::after{right:0;animation-delay:-3.5s}
 .drink-product-photo .drink-packshot{position:absolute;inset:5%;width:90%;height:90%;box-sizing:border-box;object-fit:contain;border-radius:8px;pointer-events:none;}
 .drink-product-photo.drink-photo-missing{background-color:#211c16!important;display:grid;place-items:center;}
 .drink-photo-placeholder{font-size:clamp(28px,6vw,58px);line-height:1;}
+
+/* Remove white catalog backgrounds against the Santo Forno cards. The edge-only cutout is preferred when source access permits it. */
+.drink-product-photo .drink-packshot{border-radius:0;}
+.drink-product-photo .drink-cutout-filter{filter:url(#drink-white-cutout);}
