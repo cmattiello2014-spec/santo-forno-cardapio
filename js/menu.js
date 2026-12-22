@@ -61,12 +61,20 @@ $('profileButton').onclick=openProfile;$('profileClose').onclick=()=>$('profileD
 const trackingKey='santo-forno-order-tracking-v1';
 function getTrackedOrders(){try{const a=JSON.parse(localStorage.getItem(trackingKey)||'[]');return Array.isArray(a)?a.filter(x=>x&&/^[A-F0-9]{12}$/i.test(x.id)&&/^[a-f0-9]{64}$/i.test(x.token)):[]}catch{return []}}
 function saveTrackedOrder(order){const rows=getTrackedOrders().filter(x=>x.id!==order.id);rows.unshift({...order});try{localStorage.setItem(trackingKey,JSON.stringify(rows.slice(0,20)))}catch{}}
+function renderTrackingJourney(order){
+  try{
+    const journey=window.ClickFoodJourney?.render?.(order);
+    if(journey)return journey;
+  }catch(e){console.warn('Não foi possível exibir o andamento ilustrado.',e)}
+  const labels={new:'Recebido',preparing:'Em preparo',delivery:'Saiu para entrega',ready:'Pronto para retirada',completed:order.mode==='delivery'?'Entregue':'Concluído',cancelled:'Cancelado'};
+  return el('p',Object.prototype.hasOwnProperty.call(labels,order.status)?labels[order.status]:'Aguardando atualização','tracking-status');
+}
 function renderTracking(rows){
  const list=$('trackingList');
  if(!rows.length){list.replaceChildren(el('p','Nenhum pedido salvo neste navegador. Pedidos feitos neste aparelho aparecem aqui após a confirmação.','note'));return}
  list.replaceChildren(...rows.map(order=>{
    const card=el('article',null,'tracking-card');
-   card.append(el('h3','Pedido #'+order.id),el('p',order.createdAt?new Date(order.createdAt).toLocaleString('pt-BR'):'Pedido enviado agora'),window.ClickFoodJourney.render(order));
+   card.append(el('h3','Pedido #'+order.id),el('p',order.createdAt?new Date(order.createdAt).toLocaleString('pt-BR'):'Pedido enviado agora'),renderTrackingJourney(order));
    return card;
  }));
 }
@@ -83,11 +91,11 @@ async function refreshTracking(){
     }));
     updated.forEach(saveTrackedOrder);renderTracking(updated);
     if(failed){message.textContent='Não foi possível atualizar alguns pedidos agora. Tente novamente em Atualizar pedidos.';message.hidden=false}
-  }finally{trackingBusy=false}
+  }catch(e){message.textContent='Não foi possível atualizar os pedidos agora. Tente novamente em Atualizar pedidos.';message.hidden=false;console.warn('Falha ao atualizar pedidos.',e)}finally{trackingBusy=false}
 }
 function openTracking(){
   const checkout=$('checkout'),dialog=$('trackingDialog');if(checkout.open)checkout.close();
-  renderTracking(getTrackedOrders());if(!dialog.open)dialog.showModal();refreshTracking();
+  if(!dialog.open)dialog.showModal();renderTracking(getTrackedOrders());refreshTracking();
   clearInterval(window.__santoTrackingTimer);window.__santoTrackingTimer=setInterval(()=>{if(dialog.open)refreshTracking()},15000)
 }
 $('trackOrdersOpen').onclick=openTracking;$('cartTrackOrders').onclick=openTracking;
