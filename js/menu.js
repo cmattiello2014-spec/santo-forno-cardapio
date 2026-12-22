@@ -38,8 +38,9 @@ const beveragePhotos={
     "source": "https://delivery.armazemdacerveja.com.br/meuarmazem/americana"
   },
   "bebida-brahma-600": {
-    "url": "https://zecadogole.app/products/cerveja-brahma-retornavel-600ml-161.png",
-    "source": "https://zecadogole.app/categoria/cervejas"
+    "url": "https://duisktnou8b89.cloudfront.net/img/items/61cb7090335df.png",
+    "source": "https://delivery.armazemdacerveja.com.br/meuarmazem/sorocaba",
+    "alternate": "https://www.labebidas.com.br/1017-large_default/brahma-chopp-600ml.webp"
   },
   "bebida-antarctica-600": {
     "url": "https://marketplace.loji.com.br/storage/uploads/9tfEaDWsJJvNSxbPqt457lxpVsaOUe6FzgGF7zbk.jpg",
@@ -50,8 +51,9 @@ const beveragePhotos={
     "source": "https://www.dz9conveniencia.com.br/cerveja-heineken-600ml"
   },
   "bebida-corona-long": {
-    "url": "https://static.ab.gr/medias/sys_master/h35/h8d/9998456160286.jpg",
-    "source": "https://www.ab.gr/el/eshop/Kava-anapsyktika-nera-xiroi-karpoi/Mpyres/Mpyres-Lager/Mpyra-Corona-Extra-Fiali-330ml/p/7668667"
+    "url": "https://prezunic.vtexassets.com/arquivos/ids/205940/6596ed956b7a256da6742a9f.jpg?v=638399868439970000",
+    "source": "https://www.prezunic.com.br/cerveja-corona-pilsen-extra-long-neck-330ml/p",
+    "alternate": "https://carrefourbr.vteximg.com.br/arquivos/ids/106441738-1200-1200/cerveja-corona-extra-pilsen-330ml-long-neck-2.jpg?v=638732515038200000"
   },
   "bebida-heineken-long": {
     "url": "https://machadocarnes.agilecdn.com.br/183.jpg?v=474-2226507417",
@@ -62,8 +64,8 @@ const beveragePhotos={
     "source": "https://www.machadocarnes.com.br/cerveja-heineken-zero-long-neck-330ml-3593-1"
   },
   "bebida-budweiser-long": {
-    "url": "https://www.extramercado.com.br/img/uploads/1/452/33197452.png",
-    "source": "https://www.extramercado.com.br/produto/412696/cerveja-budweiser-american-lager-330ml-long-neck"
+    "url": "https://cdn.awsli.com.br/2500x2500/2655/2655269/produto/2584460617a75c65e12.jpg",
+    "source": "https://www.emporiocapadocia.com.br/cerveja-budweiser-long-neck-330ml"
   },
   "bebida-eisenbahn-long": {
     "url": "https://savegnagoio.vtexassets.com/arquivos/ids/468481/CervejaEisenbahn355mlLongNeckPil1.jpg?v=638802537351200000",
@@ -78,8 +80,8 @@ const beveragePhotos={
     "source": "https://www.jauserve.com.br/on/demandware.store/Sites-JauServe-Site/pt_BR/Product-Show?pid=7894900027013"
   },
   "bebida-coca-zero-2l": {
-    "url": "https://comper.vteximg.com.br/arquivos/ids/188984-1000-1000/158666.jpg?v=637593721825400000",
-    "source": "https://www.comper.com.br/refrigerante-coca-cola-zero-acucar-pet-2-litros/p"
+    "url": "https://mercantilnovaera.vteximg.com.br/arquivos/ids/183750-1000-1000/Refrigerante-COCA-COLA-Zero-Acucar-Garrafa-2L.jpg?v=637635291361230000",
+    "source": "https://www.supernovaera.com.br/refrigerante-coca-cola-zero-acucar-garrafa-2l/p"
   },
   "bebida-sprite-2l": {
     "url": "https://static.paodeacucar.com/img/uploads/1/303/24164303.jpg",
@@ -102,16 +104,17 @@ const beveragePhotos={
     "source": "https://www.zonasul.com.br/refrigerante-fanta-uva-lata-350ml-117056/p"
   },
   "bebida-fanta-laranja-lata": {
-    "url": "https://www.paodeacucar.com/img/uploads/1/115/32978115.png",
-    "source": "https://www.paodeacucar.com/produto/76272/refrigerante-laranja-fanta-lata-350ml"
+    "url": "https://zonasul.vtexassets.com/arquivos/ids/4042347/VF4qT-qqCUAAAAAAAAijPg.jpg?v=638804554919500000",
+    "source": "https://www.zonasul.com.br/refrigerante-fanta-laranja-lata-350ml-109495/p"
   },
   "bebida-guarana-lata": {
     "url": "https://farmaciaindiana.vtexassets.com/arquivos/ids/371897-800-auto?aspect=true&height=auto&v=638895888421230000&width=800",
     "source": "https://www.farmaciaindiana.com.br/refrigerante-guarana-antarctica-350ml/p"
   },
   "bebida-sprite-lemon-fresh": {
-    "url": "https://assets.instabuy.app.br/ib.item.image.large/l-6c8688c00a2d4348be60c86bf3a9607d.png",
-    "source": "https://giroconveniencia.instabuy.com.br/p/Refrigerante-Sprite-Lemon-Fresh-Lata-310ml"
+    "url": "https://bretas.vtexassets.com/arquivos/ids/194969/6571c870558925a4e889aa6c.jpg?v=638375525012630000",
+    "source": "https://www.bretas.com.br/refrigerante-sprite-zero-acucar-lemon-fresh-lata-310ml-1821146/p",
+    "alternate": "https://comper.vteximg.com.br/arquivos/ids/251167-1000-1000/7894900680614_99_1_1200_72_RGB.png?v=638863672674030000"
   },
   "bebida-tonica-limao": {
     "url": "https://www.fys.com.br/media/cepmgkrt/fys-produtos_hero-sombra-600x600-tonica.webp",
@@ -154,7 +157,7 @@ const beveragePhotos={
     "source": "https://www.airedesantafe.com.ar/recetas/como-hacer-un-litro-jugo-naranja-solo-dos-naranjas-el-truco-que-casi-nadie-conoce-n606560"
   }
 };
-function applyDrinkPhoto(node,item){const photo=beveragePhotos[item.id];node.style.aspectRatio='1 / 1';node.style.backgroundImage='none';node.style.backgroundSize='';node.style.backgroundPosition='';node.textContent='';node.classList.add('drink-product-photo');const fallback=()=>{node.classList.add('drink-photo-missing');const placeholder=document.createElement('span');placeholder.className='drink-photo-placeholder';placeholder.textContent='🥤';node.replaceChildren(placeholder)};if(!photo){fallback();return}const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.className='drink-packshot';img.onerror=()=>{if(img.parentNode===node)fallback()};node.append(img);img.src=photo.url;}
+function applyDrinkPhoto(node,item){const photo=beveragePhotos[item.id];node.style.aspectRatio='1 / 1';node.style.backgroundImage='none';node.style.backgroundSize='';node.style.backgroundPosition='';node.textContent='';node.classList.add('drink-product-photo');const fallback=()=>{node.classList.add('drink-photo-missing');const placeholder=document.createElement('span');placeholder.className='drink-photo-placeholder';placeholder.textContent='🥤';node.replaceChildren(placeholder)};if(!photo){fallback();return}const img=document.createElement('img');img.alt='';img.loading='lazy';img.decoding='async';img.referrerPolicy='no-referrer';img.className='drink-packshot';img.onerror=()=>{if(img.parentNode!==node)return;if(photo.alternate&&img.src!==photo.alternate){img.src=photo.alternate;return}fallback()};node.append(img);img.src=photo.url;}
 function applyProductPhoto(node,item){node.classList.remove('drink-product-photo','drink-photo-missing');if(item.imagePath&&new RegExp("^/api/combos/custom-combo-[a-f0-9]{16}/image$").test(item.imagePath)){node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("https://santo-forno-api.santo-forno-cardapio.workers.dev'+item.imagePath+'")';node.style.backgroundSize='cover';node.style.backgroundRepeat='no-repeat';node.style.backgroundPosition='center';node.textContent='';return}if(item.category==='bebidas'){applyDrinkPhoto(node,item);return}const key=item.pizzaSelected?item.id.replace(/-(grande|big|metro)$/,''):item.id;const specialBurger=['lanches-santo-hamburguer','lanches-do-chefe'].indexOf(key);const tile=specialBurger>=0?{file:'lanches-especiais.jpg',row:0,col:specialBurger,wide:true}:referenceFoodMap.get(key)||productPhotoMap.get(key);node.style.backgroundImage='';node.style.backgroundSize='';node.style.backgroundPosition='';node.style.aspectRatio='';if(!tile)return;node.style.aspectRatio='1 / 1';node.style.backgroundImage='url("'+(tile.file||'catalog-'+String(tile.atlas).padStart(2,'0')+'.jpg')+'")';node.style.backgroundSize=tile.wide?'200% 100%':'400% 300%';node.style.backgroundPosition=tile.wide?tile.col*100+'% 50%':(tile.col*100/3)+'% '+(tile.row*50)+'%';node.textContent='';}
 const hoursFormatter=new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',weekday:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const testOrdersAlwaysOpen=false; // Desativar após os testes para voltar ao horário cadastrado.
