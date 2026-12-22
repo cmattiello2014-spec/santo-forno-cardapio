@@ -16,3 +16,7 @@ body::before{left:0}body::after{right:0;animation-delay:-3.5s}
 /* Remove white catalog backgrounds against the Santo Forno cards. The edge-only cutout is preferred when source access permits it. */
 .drink-product-photo .drink-packshot{border-radius:0;}
 .drink-product-photo .drink-cutout-filter{filter:url(#drink-white-cutout);}
+
+/* Transparent water bottles need an outline mask to keep their glass and remove the studio floor. */
+.drink-packshot[data-beverage-id="bebida-agua-com-gas"]{filter:none!important;clip-path:polygon(43% 6%,57% 6%,57.8% 15%,55.8% 16%,56.5% 19%,61.5% 26%,64.6% 34%,64.7% 79%,64% 85%,61% 89%,56% 91%,44% 91%,39% 89%,35.7% 85%,35.2% 78%,35.3% 34%,38% 26%,43.4% 19%,44% 16%,42.2% 15%);}
+.drink-packshot[data-beverage-id="bebida-agua-natural"]{filter:none!important;clip-path:polygon(43% 8%,57% 8%,57.6% 15%,56% 16%,56% 18%,60% 21%,63.8% 26%,65.8% 33%,65.5% 44%,64% 48%,65.3% 54%,64.2% 62%,65.4% 69%,65% 84%,64% 88%,60% 92%,56% 94%,44% 94%,39% 92%,36% 89%,34.8% 85%,35% 69%,36% 63%,34.7% 55%,36% 49%,34.8% 44%,34.5% 34%,36% 27%,40% 21%,44% 18%,44% 16%,42.4% 15%);}
